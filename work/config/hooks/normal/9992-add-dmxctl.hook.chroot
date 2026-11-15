@@ -1,0 +1,18 @@
+#!/bin/bash
+# Build dmxctl-kmsdrm (DMX lighting controller that draws directly to the
+# display through KMS/DRM, for systems without a desktop environment)
+set -euo pipefail
+
+# Install a temporary Rust toolchain (removed after the build)
+export RUSTUP_HOME=/tmp/rustup
+export CARGO_HOME=/tmp/cargo
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path
+export PATH="$CARGO_HOME/bin:$PATH"
+
+cd /opt/dmxctl
+cargo build --release --locked --features kmsdrm
+install -m 755 target/release/dmxctl /usr/local/bin/dmxctl-kmsdrm
+
+# Clean up: build artifacts, the toolchain, and the macOS-only FTDI D2XX
+# library (proprietary, not used on Linux)
+rm -rf target "$RUSTUP_HOME" "$CARGO_HOME" third_party/ftd2xx/mac

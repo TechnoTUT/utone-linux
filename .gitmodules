@@ -4,3 +4,6 @@
 [submodule "work/config/includes.chroot_after_packages/opt/booth-display"]
 	path = work/config/includes.chroot_after_packages/opt/booth-display
 	url = https://github.com/TechnoTUT/booth-display.git
+[submodule "work/config/includes.chroot_after_packages/opt/dmxctl"]
+	path = work/config/includes.chroot_after_packages/opt/dmxctl
+	url = https://github.com/TechnoTUT/dmxctl.git

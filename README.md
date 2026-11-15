@@ -2,10 +2,13 @@
 
 English | [日本語](README.ja.md)
 
-This repository provides a Debian Live environment to easily run edge devices for the on-campus DJ event "The Utopia Tone". It includes [moip-toolkit](https://github.com/TechnoTUT/moip-toolkit) (NDI receive/transmit and digital signage) and [booth-display](https://github.com/TechnoTUT/booth-display) (booth display controller).  
+This repository provides a Debian Live environment to easily run edge devices for the on-campus DJ event "The Utopia Tone". It includes [moip-toolkit](https://github.com/TechnoTUT/moip-toolkit) (NDI receive/transmit and digital signage) [booth-display](https://github.com/TechnoTUT/booth-display) (booth display controller) and [dmxctl](https://github.com/TechnoTUT/dmxctl) (DMX lighting controller).  
+
+> [!IMPORTANT]
+> This is the private repository for TechnoTUT members. Built images contain dmxctl (private, links the GPL-licensed Ableton Link) and the NDI runtime from the NDI SDK, so do not distribute images or this repository outside the organization. The public version without dmxctl is [utone-linux-public](https://github.com/TechnoTUT/utone-linux-public).  
 
 ## How to use
-Prebuilt images are not distributed, because a built image contains the NDI runtime, which is covered by the NDI SDK license (see [License](#license)). Build the ISO image yourself as described in [How to build](#how-to-build), then write it to a DVD or USB drive. To write to a USB drive, use a tool like [Rufus](https://rufus.ie/).  
+Download the image from [Releases](https://github.com/TechnoTUT/utone-linux/releases) (members only) or build it as described in [How to build](#how-to-build), then write it to a DVD or USB drive. To write to a USB drive, use a tool like [Rufus](https://rufus.ie/).  
 If you want to keep settings after reboot, specify the size of the persistent storage in Rufus settings. 1GB is sufficient for most cases. If you plan to use NDI transmission or signage, setting up persistent storage is recommended.  
 
 Insert the completed DVD or USB drive into your PC and power it on to boot into the Live environment.  
@@ -73,6 +76,23 @@ Open `http://<IP address>:8080/` in a browser to use the Web GUI. Display addres
 NDI input uses the NDI runtime (`libndi.so.6`) from the official NDI SDK for Linux. The ISO build downloads the SDK, accepts its license non-interactively and installs the runtime to `/usr/local/lib`, so read the NDI SDK license before you build.  
 See the [booth-display README](https://github.com/TechnoTUT/booth-display) for details.
 
+### DMX lighting
+[dmxctl](https://github.com/TechnoTUT/dmxctl) is included as `dmxctl-kmsdrm`, the build that draws directly to the display (KMS/DRM) without a desktop environment. Run it from the console (TTY) or over SSH; the UI appears fullscreen on the connected display:  
+```bash
+dmxctl-kmsdrm
+```
+To start it automatically, enable the service:  
+```bash
+systemctl --user enable --now dmxctl.service
+```
+- Quit with Ctrl+Q or File → Quit. Safe values (lasers off, dimmers 0) are sent before it stops.
+- It cannot start while another app (for example `nrx --video-driver kmsdrm`) is using the display.
+- The live user is in the `video`, `input` and `dialout` groups, so the display, keyboard/mouse and USB-DMX (`/dev/ttyUSB0`) work without extra setup.
+- Settings are saved to `~/.config/dmxctl/`. Use persistent storage to keep them after reboot.
+- Set the UI scale with `DMXCTL_SCALE=1.5 dmxctl-kmsdrm`.
+
+See the [dmxctl README](https://github.com/TechnoTUT/dmxctl) for details.
+
 ## How to build
 ### Using Dev Container (Recommended)
 You can easily build the ISO using VS Code and Dev Containers (Docker/Podman required).  
@@ -101,10 +121,10 @@ Install `live-build` and `make` in a Debian environment:
 sudo apt update
 sudo apt install live-build make
 ```
-To build the ISO image, clone this repository with the `--recursive` option:  
+To build the ISO image, clone this repository with the `--recursive` option (your GitHub account needs access to the private dmxctl repository):  
 ```bash
-git clone https://github.com/TechnoTUT/utone-linux-public.git --recursive
-cd utone-linux-public
+git clone https://github.com/TechnoTUT/utone-linux.git --recursive
+cd utone-linux
 ```
 Build the ISO image with `make`:  
 ```bash
@@ -119,4 +139,7 @@ make clean
 ## License
 The files in this repository are released under the [MIT License](LICENSE). [moip-toolkit](https://github.com/TechnoTUT/moip-toolkit) and [booth-display](https://github.com/TechnoTUT/booth-display) are also MIT-licensed.  
 
-A built ISO image also contains software downloaded during the build under its own license, including the NDI runtime from the NDI SDK for Linux. The NDI SDK license applies to it, so do not redistribute images you build. NDI® is a registered trademark of Vizrt NDI AB.  
+A built ISO image also contains software under other licenses:  
+- dmxctl is a private repository without a license. `dmxctl-kmsdrm` statically links [Ableton Link](https://github.com/Ableton/link) (GPLv2 or later); its source is included in the image at `/opt/dmxctl`. Distributing the image to others requires providing dmxctl's source under GPL-compatible terms, so keep images within the organization.
+- The NDI runtime from the NDI SDK for Linux is covered by the NDI SDK license. NDI® is a registered trademark of Vizrt NDI AB.
+- Packages installed from Debian follow their own licenses (see `/usr/share/doc/*/copyright` in the image).

@@ -1,0 +1,10 @@
+build-essential
+pkg-config
+libasound2-dev
+libudev-dev
+libsdl2-dev
+libsdl2-2.0-0
+libgl1-mesa-dri
+libegl1
+libgles2
+fonts-noto-cjk

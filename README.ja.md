@@ -2,10 +2,13 @@
 
 [English](README.md) | 日本語
 
-このリポジトリは、学内DJイベント "The Utopia Tone" のエッジデバイスを容易に動作させるためのDebian Live環境を提供します。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)(NDI送受信とデジタルサイネージ)と[booth-display](https://github.com/TechnoTUT/booth-display)(ブースディスプレイのコントローラ)を含みます。  
+このリポジトリは、学内DJイベント "The Utopia Tone" のエッジデバイスを容易に動作させるためのDebian Live環境を提供します。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)(NDI送受信とデジタルサイネージ)、[booth-display](https://github.com/TechnoTUT/booth-display)(ブースディスプレイのコントローラ)、[dmxctl](https://github.com/TechnoTUT/dmxctl)(DMX照明コントローラ)を含みます。  
+
+> [!IMPORTANT]
+> これはTechnoTUTメンバー向けの非公開リポジトリです。ビルドしたイメージには dmxctl(非公開。GPLライセンスのAbleton Linkを組み込み)とNDI SDKのNDIランタイムが含まれるため、イメージやこのリポジトリを組織外に配布しないでください。dmxctl を含まない公開版は [utone-linux-public](https://github.com/TechnoTUT/utone-linux-public) です。  
 
 ## 使い方
-ビルド済みのイメージは配布していません(ビルドしたイメージにはNDI SDKのライセンスが適用されるNDIランタイムが含まれるため。[ライセンス](#ライセンス)を参照)。[ビルド方法](#ビルド方法)の手順でISOイメージをビルドし、DVDまたはUSBメモリに書き込みます。USBメモリに書き込む場合は、[Rufus](https://rufus.ie/)等のツールを使用します。  
+[Releases](https://github.com/TechnoTUT/utone-linux/releases)(メンバーのみ)からイメージをダウンロードするか、[ビルド方法](#ビルド方法)の手順でビルドし、DVDまたはUSBメモリに書き込みます。USBメモリに書き込む場合は、[Rufus](https://rufus.ie/)等のツールを使用します。  
 再起動しても設定が保持されるようにするには、Rufusの設定で保存領域のサイズを指定します。1GB程度で十分です。NDI送信やサイネージの設定を行う場合には、保存領域の設定を推奨します。
 
 完成したDVDまたはUSBメモリをPCに挿入し、電源を投入するとLive環境が起動します。
@@ -73,6 +76,23 @@ systemctl --user enable --now booth.service
 NDI入力には、公式NDI SDK for LinuxのNDIランタイム(`libndi.so.6`)を使用します。ISOのビルド時にSDKをダウンロードし、ライセンスに自動で同意して `/usr/local/lib` にランタイムをインストールします。ビルドする前にNDI SDKのライセンスを確認してください。  
 詳細は [booth-display の README](https://github.com/TechnoTUT/booth-display) を参照してください。
 
+### DMX照明
+[dmxctl](https://github.com/TechnoTUT/dmxctl) は、デスクトップ環境なしで画面に直接(KMS/DRM)表示する `dmxctl-kmsdrm` として入っています。コンソール(TTY)またはSSHから起動すると、接続したディスプレイに全画面で表示されます:  
+```bash
+dmxctl-kmsdrm
+```
+自動起動を有効にするには、サービスを有効化します:  
+```bash
+systemctl --user enable --now dmxctl.service
+```
+- 終了は Ctrl+Q または「ファイル」→「終了」。止まる前に安全な値(レーザーOFF・明るさ0)を送ります
+- 他のアプリ(`nrx --video-driver kmsdrm` など)が画面を使っている間は起動できません
+- Live環境のユーザーは `video`・`input`・`dialout` グループに入っているので、画面・キーボード/マウス・USB-DMX(`/dev/ttyUSB0`)は追加の設定なしで使えます
+- 設定は `~/.config/dmxctl/` に保存されます。再起動後も残すには保存領域を使ってください
+- 表示の拡大率は `DMXCTL_SCALE=1.5 dmxctl-kmsdrm` のように指定します
+
+詳細は [dmxctl の README](https://github.com/TechnoTUT/dmxctl) を参照してください。
+
 ## ビルド方法
 ### Dev Containerを使用する場合 (推奨)
 VS Code と Dev Containers 拡張機能を使用することで、ホスト環境を汚さずにビルド環境を構築できます（Docker または Podman が必要です）。
@@ -101,10 +121,10 @@ Debian環境で`live-build`と`make`をインストールします。
 sudo apt update
 sudo apt install live-build make
 ```
-このリポジトリを`--recursive`オプションを付けてクローンします。
+このリポジトリを`--recursive`オプションを付けてクローンします(非公開の dmxctl リポジトリへのアクセス権が必要です)。
 ```bash
-git clone https://github.com/TechnoTUT/utone-linux-public.git --recursive
-cd utone-linux-public
+git clone https://github.com/TechnoTUT/utone-linux.git --recursive
+cd utone-linux
 ```
 `make` を使って ISO イメージをビルドします。
 ```bash
@@ -119,4 +139,7 @@ make clean
 ## ライセンス
 このリポジトリのファイルは[MITライセンス](LICENSE)で公開しています。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)と[booth-display](https://github.com/TechnoTUT/booth-display)もMITライセンスです。  
 
-ビルドしたISOイメージには、ビルド時にダウンロードされるソフトウェアも含まれ、それぞれのライセンスが適用されます。NDI SDK for LinuxのNDIランタイムにはNDI SDKのライセンスが適用されるため、ビルドしたイメージを再配布しないでください。NDI®はVizrt NDI ABの登録商標です。  
+ビルドしたISOイメージには、ほかのライセンスのソフトウェアも含まれます:  
+- dmxctl はライセンスの無い非公開リポジトリです。`dmxctl-kmsdrm` は [Ableton Link](https://github.com/Ableton/link)(GPLv2以降)を静的にリンクしており、そのソースはイメージ内の `/opt/dmxctl` に入っています。イメージを他者に配布するには dmxctl のソースをGPL互換の条件で提供する必要があるため、イメージは組織内にとどめてください
+- NDI SDK for LinuxのNDIランタイムにはNDI SDKのライセンスが適用されます。NDI®はVizrt NDI ABの登録商標です
+- Debianからインストールされるパッケージはそれぞれのライセンスに従います(イメージ内の `/usr/share/doc/*/copyright` を参照)
