@@ -86,7 +86,7 @@ To start it automatically, enable the service:
 systemctl --user enable --now dmxctl.service
 ```
 - Quit with Ctrl+Q or File → Quit. Safe values (lasers off, dimmers 0) are sent before it stops.
-- It cannot start while another app (for example `nrx --video-driver kmsdrm`) is using the display.
+- It cannot start while another app (for example `nrx`) is using the display.
 - The live user is in the `video`, `input` and `dialout` groups, so the display, keyboard/mouse and USB-DMX (`/dev/ttyUSB0`) work without extra setup.
 - Settings are saved to `~/.config/dmxctl/`. Use persistent storage to keep them after reboot.
 - Set the UI scale with `DMXCTL_SCALE=1.5 dmxctl-kmsdrm`.

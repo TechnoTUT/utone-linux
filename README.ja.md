@@ -86,7 +86,7 @@ dmxctl-kmsdrm
 systemctl --user enable --now dmxctl.service
 ```
 - 終了は Ctrl+Q または「ファイル」→「終了」。止まる前に安全な値(レーザーOFF・明るさ0)を送ります
-- 他のアプリ(`nrx --video-driver kmsdrm` など)が画面を使っている間は起動できません
+- 他のアプリ(`nrx` など)が画面を使っている間は起動できません
 - Live環境のユーザーは `video`・`input`・`dialout` グループに入っているので、画面・キーボード/マウス・USB-DMX(`/dev/ttyUSB0`)は追加の設定なしで使えます
 - 設定は `~/.config/dmxctl/` に保存されます。再起動後も残すには保存領域を使ってください
 - 表示の拡大率は `DMXCTL_SCALE=1.5 dmxctl-kmsdrm` のように指定します
