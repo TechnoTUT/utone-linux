@@ -136,6 +136,23 @@ To clean up build artifacts, run `make clean`:
 make clean
 ```
 
+### Disk image for virtual machines (qcow2)
+The ISO is a hybrid image, so it also boots as a disk. To use it in a virtual machine (QEMU/KVM, KubeVirt), convert it to qcow2 (`qemu-utils` is needed; the dev container has it):  
+```bash
+make qcow2
+```
+This creates `utone-linux-amd64.qcow2` in the `work` directory. It boots with BIOS through the boot menu, like the ISO. Like the live system it is a read-only image, so changes are lost at shutdown, and there is no persistent storage.  
+```bash
+qemu-system-x86_64 -enable-kvm -m 3072 -smp 2 \
+  -drive file=work/utone-linux-amd64.qcow2,if=virtio,format=qcow2,readonly=on \
+  -netdev user,id=n0 -device virtio-net-pci,netdev=n0
+```
+For KubeVirt, put the file in a container image (a containerDisk) and use it as a `containerDisk` volume:  
+```bash
+printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | podman build -t <registry>/utone-linux-disk -f - work
+```
+The image contains the NDI runtime and dmxctl, so keep it, and any container image made from it, inside the organization.  
+
 ## License
 The files in this repository are released under the [MIT License](LICENSE). [moip-toolkit](https://github.com/TechnoTUT/moip-toolkit) and [booth-display](https://github.com/TechnoTUT/booth-display) are also MIT-licensed.  
 
