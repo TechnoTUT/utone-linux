@@ -5,7 +5,7 @@
 このリポジトリは、学内DJイベント "The Utopia Tone" のエッジデバイスを容易に動作させるためのDebian Live環境を提供します。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)(NDI送受信とデジタルサイネージ)、[booth-display](https://github.com/TechnoTUT/booth-display)(ブースディスプレイのコントローラ)、[dmxctl](https://github.com/TechnoTUT/dmxctl)(DMX照明コントローラ)を含みます。  
 
 > [!IMPORTANT]
-> これはTechnoTUTメンバー向けの非公開リポジトリです。ビルドしたイメージには dmxctl(非公開。GPLライセンスのAbleton Linkを組み込み)とNDI SDKのNDIランタイムが含まれるため、イメージやこのリポジトリを組織外に配布しないでください。dmxctl を含まない公開版は [utone-linux-public](https://github.com/TechnoTUT/utone-linux-public) です。  
+> このリポジトリのソースは公開していますが、**ビルドしたイメージは公開していません**。イメージには、ビルド時に NDI のサイトから取得する NDI ランタイム(NDI SDK のライセンスでは再配布できません)と、(今のところ)GPL の Ableton Link を静的にリンクした版の dmxctl が入っているためです。イメージは非公開リポジトリ TechnoTUT/utone-linux-releases に置いています。公開したり、公開のレジストリに置いたりしないでください。  
 
 ## 使い方
 [Releases](https://github.com/TechnoTUT/utone-linux/releases)(メンバーのみ)からイメージをダウンロードするか、[ビルド方法](#ビルド方法)の手順でビルドし、DVDまたはUSBメモリに書き込みます。USBメモリに書き込む場合は、[Rufus](https://rufus.ie/)等のツールを使用します。  
@@ -121,7 +121,7 @@ Debian環境で`live-build`と`make`をインストールします。
 sudo apt update
 sudo apt install live-build make
 ```
-このリポジトリを`--recursive`オプションを付けてクローンします(非公開の dmxctl リポジトリへのアクセス権が必要です)。
+このリポジトリを`--recursive`オプションを付けてクローンします。
 ```bash
 git clone https://github.com/TechnoTUT/utone-linux.git --recursive
 cd utone-linux
@@ -151,12 +151,12 @@ KubeVirt では、ファイルをコンテナイメージ (containerDisk) に入
 ```bash
 printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | podman build -t <registry>/utone-linux-disk -f - work
 ```
-イメージには NDI のランタイムと dmxctl が入っているので、このファイルと、これから作ったコンテナイメージは、組織の外に出さないでください。
+イメージには再配布できない NDI のランタイムが入っているので、このファイルと、これから作ったコンテナイメージは、組織の外に出さないでください。
 
 ## ライセンス
 このリポジトリのファイルは[MITライセンス](LICENSE)で公開しています。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)と[booth-display](https://github.com/TechnoTUT/booth-display)もMITライセンスです。  
 
 ビルドしたISOイメージには、ほかのライセンスのソフトウェアも含まれます:  
-- dmxctl はライセンスの無い非公開リポジトリです。`dmxctl-kmsdrm` は [Ableton Link](https://github.com/Ableton/link)(GPLv2以降)を静的にリンクしており、そのソースはイメージ内の `/opt/dmxctl` に入っています。イメージを他者に配布するには dmxctl のソースをGPL互換の条件で提供する必要があるため、イメージは組織内にとどめてください
+- [dmxctl](https://github.com/TechnoTUT/dmxctl) にはまだライセンスのファイルがありません。ここで固定している版は [Ableton Link](https://github.com/Ableton/link)(GPLv2以降)を静的にリンクしており、そのソースはイメージ内の `/opt/dmxctl` に入っています。dmxctl の新しい版は Carabiner を使い、Link を含みません。イメージを他者に配布するには dmxctl のソースをGPL互換の条件で提供する必要があるため、イメージは組織内にとどめてください。
 - NDI SDK for LinuxのNDIランタイムにはNDI SDKのライセンスが適用されます。NDI®はVizrt NDI ABの登録商標です
 - Debianからインストールされるパッケージはそれぞれのライセンスに従います(イメージ内の `/usr/share/doc/*/copyright` を参照)
