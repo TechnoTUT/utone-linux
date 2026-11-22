@@ -153,6 +153,9 @@ printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | po
 ```
 イメージには NDI のランタイムと dmxctl が入っているので、このファイルと、これから作ったコンテナイメージは、組織の外に出さないでください。
 
+### リリース
+タグ `v*` (例: `v26.11.4`) を push すると、GitHub Actions (`.github/workflows/build-image.yml`) が ISO と qcow2 イメージをビルドし、QEMU/KVM で起動して、MAC アドレス由来のホスト名でログインプロンプトまで到達することを確かめてから、`utone-linux-amd64.hybrid.iso`、`utone-linux-amd64.qcow2`、`SHA256SUMS` をリリースに添付します。約 1 時間かかります。このワークフローは、プライベートリポジトリでだけ動きます。イメージに NDI のランタイムと dmxctl が入っているので、リリースのファイルは組織の外に出さないでください。ワークフローや Makefile を変える PR では、公開せずに同じビルドとテストが動きます。
+
 ## ライセンス
 このリポジトリのファイルは[MITライセンス](LICENSE)で公開しています。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)と[booth-display](https://github.com/TechnoTUT/booth-display)もMITライセンスです。  
 

@@ -153,6 +153,9 @@ printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | po
 ```
 The image contains the NDI runtime and dmxctl, so keep it, and any container image made from it, inside the organization.  
 
+### Releases
+Pushing a tag `v*` (for example `v26.11.4`) builds the ISO and the qcow2 image in GitHub Actions (`.github/workflows/build-image.yml`), boots the image under QEMU/KVM to check that it reaches a login prompt with a MAC-derived hostname, and attaches `utone-linux-amd64.hybrid.iso`, `utone-linux-amd64.qcow2` and `SHA256SUMS` to the release. It takes about an hour. The workflow runs only in the private repository: the image contains the NDI runtime and dmxctl, so keep the release assets inside the organization. A pull request that changes the workflow or the Makefile runs the same build and test without publishing.
+
 ## License
 The files in this repository are released under the [MIT License](LICENSE). [moip-toolkit](https://github.com/TechnoTUT/moip-toolkit) and [booth-display](https://github.com/TechnoTUT/booth-display) are also MIT-licensed.  
 
