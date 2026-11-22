@@ -2,8 +2,14 @@ build-essential
 pkg-config
 libasound2-dev
 libudev-dev
-libsdl2-dev
-libsdl2-2.0-0
+cmake
+libdrm-dev
+libgbm-dev
+libegl-dev
+libgles-dev
+libxext-dev
+libdrm2
+libgbm1
 libgl1-mesa-dri
 libegl1
 libgles2
