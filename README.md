@@ -5,7 +5,7 @@ English | [日本語](README.ja.md)
 This repository provides a Debian Live environment to easily run edge devices for the on-campus DJ event "The Utopia Tone". It includes [moip-toolkit](https://github.com/TechnoTUT/moip-toolkit) (NDI receive/transmit and digital signage) [booth-display](https://github.com/TechnoTUT/booth-display) (booth display controller) and [dmxctl](https://github.com/TechnoTUT/dmxctl) (DMX lighting controller).  
 
 > [!IMPORTANT]
-> This is the private repository for TechnoTUT members. Built images contain dmxctl (private, links the GPL-licensed Ableton Link) and the NDI runtime from the NDI SDK, so do not distribute images or this repository outside the organization. The public version without dmxctl is [utone-linux-public](https://github.com/TechnoTUT/utone-linux-public).  
+> The source in this repository is public, but **built images are not**: they contain the NDI runtime, which is downloaded from NDI's site at build time and may not be redistributed under the NDI SDK license, and (for now) a dmxctl version that statically links the GPL-licensed Ableton Link. The images are kept in the private repository TechnoTUT/utone-linux-releases. Do not publish them or put them in a public registry.  
 
 ## How to use
 Download the image from [Releases](https://github.com/TechnoTUT/utone-linux/releases) (members only) or build it as described in [How to build](#how-to-build), then write it to a DVD or USB drive. To write to a USB drive, use a tool like [Rufus](https://rufus.ie/).  
@@ -121,7 +121,7 @@ Install `live-build` and `make` in a Debian environment:
 sudo apt update
 sudo apt install live-build make
 ```
-To build the ISO image, clone this repository with the `--recursive` option (your GitHub account needs access to the private dmxctl repository):  
+To build the ISO image, clone this repository with the `--recursive` option:  
 ```bash
 git clone https://github.com/TechnoTUT/utone-linux.git --recursive
 cd utone-linux
@@ -151,12 +151,12 @@ For KubeVirt, put the file in a container image (a containerDisk) and use it as 
 ```bash
 printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | podman build -t <registry>/utone-linux-disk -f - work
 ```
-The image contains the NDI runtime and dmxctl, so keep it, and any container image made from it, inside the organization.  
+The image contains the NDI runtime, which must not be redistributed, so keep it, and any container image made from it, inside the organization.  
 
 ## License
 The files in this repository are released under the [MIT License](LICENSE). [moip-toolkit](https://github.com/TechnoTUT/moip-toolkit) and [booth-display](https://github.com/TechnoTUT/booth-display) are also MIT-licensed.  
 
 A built ISO image also contains software under other licenses:  
-- dmxctl is a private repository without a license. `dmxctl-kmsdrm` statically links [Ableton Link](https://github.com/Ableton/link) (GPLv2 or later); its source is included in the image at `/opt/dmxctl`. Distributing the image to others requires providing dmxctl's source under GPL-compatible terms, so keep images within the organization.
+- [dmxctl](https://github.com/TechnoTUT/dmxctl) has no license file yet. The version pinned here still statically links [Ableton Link](https://github.com/Ableton/link) (GPLv2 or later); its source is included in the image at `/opt/dmxctl`. Later versions of dmxctl use Carabiner instead and do not include Link. Distributing an image to others would require providing dmxctl's source under GPL-compatible terms, so keep images within the organization.
 - The NDI runtime from the NDI SDK for Linux is covered by the NDI SDK license. NDI® is a registered trademark of Vizrt NDI AB.
 - Packages installed from Debian follow their own licenses (see `/usr/share/doc/*/copyright` in the image).
