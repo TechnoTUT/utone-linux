@@ -46,7 +46,7 @@ NDI信号を `<HOSTNAME> (TX)` として送信します。
 vim ~/.config/systemd/user/ntx.service
 systemctl --user enable --now ntx.service
 ```
-初期設定のホスト名は `debian` です。ホスト名を変更するには、`sudo hostnamectl set-hostname <新しいホスト名>` と入力します。
+ホスト名は起動時に、`utone-` に MAC アドレスの下位 6 桁(16 進)を付けた名前(例: `utone-a1b2c3`)になります。台ごとに一意なホスト名と NDI の送信名になります。好きな名前にするには、ブートオプションに `hostname=<名前>` を追加します。手動で設定した名前もそのまま使われます。置き換えられるのは `debian` と `utone-xxxxxx` の形の名前だけなので、永続ストレージ付きの USB メモリを別の PC に挿すと、その PC の名前になります。`sudo hostnamectl set-hostname <新しいホスト名>` は、次の再起動までの間だけ有効です。
 
 ### サイネージ
 サイネージ機能は moip-toolkit が提供します。Web UIのサービスを起動し、ブラウザから画像をアップロードすると、接続されたディスプレイに全画面で表示されます。  

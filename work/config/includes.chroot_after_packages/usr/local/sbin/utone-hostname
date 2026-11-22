@@ -1,0 +1,85 @@
+#!/bin/sh
+# Name this machine utone-<last 3 bytes of its MAC address>, e.g. utone-a1b2c3.
+#
+# Live systems all boot as "debian", which makes NDI sender names and the
+# controller's node IDs collide. The MAC address is stable, so the name
+# survives reboots without persistent storage.
+#
+# A name chosen on purpose is left alone: the boot option hostname=<name>, or
+# any other hostname set by hand. Replaced are the live default (debian) and
+# names this script made itself (utone-xxxxxx): with persistent storage,
+# /etc/hostname survives, and a stick moved to another PC must not keep the
+# name of the first one.
+#
+# Which NIC: physical Ethernet only (no virtual or Wi-Fi devices), onboard
+# before USB, then the lowest MAC. A USB adapter plugged in later therefore
+# does not rename a machine that has an onboard port.
+#
+#   utone-hostname            set the hostname
+#   utone-hostname --dry-run  print what would happen
+#
+# For tests: UTONE_SYSFS (default /sys/class/net), UTONE_CURRENT_HOSTNAME,
+# UTONE_CMDLINE (default /proc/cmdline).
+set -eu
+
+SYSFS=${UTONE_SYSFS:-/sys/class/net}
+dry_run=0
+[ "${1:-}" = "--dry-run" ] && dry_run=1
+
+current=${UTONE_CURRENT_HOSTNAME:-$(cat /proc/sys/kernel/hostname)}
+
+keep() {
+	echo "utone-hostname: keeping hostname $current ($1)"
+	exit 0
+}
+
+# hostname=<name> on the boot options was a deliberate choice
+for word in $(cat "${UTONE_CMDLINE:-/proc/cmdline}"); do
+	case "$word" in
+	hostname=* | live-config.hostname=*) keep "set on the boot options" ;;
+	esac
+done
+
+case "$current" in
+debian | localhost | "") ;;
+utone-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; # ours, from an earlier boot
+*) keep "set by hand" ;;
+esac
+
+# One line per candidate: "<1 if USB> <mac>"; the first after sorting wins.
+mac=$(
+	for dev in "$SYSFS"/*; do
+		[ -e "$dev/device" ] || continue # virtual: lo, bridges, veth, ...
+		[ "$(cat "$dev/type" 2>/dev/null)" = 1 ] || continue # Ethernet
+		[ -d "$dev/wireless" ] && continue
+		address=$(cat "$dev/address" 2>/dev/null) || continue
+		[ "$address" != "00:00:00:00:00:00" ] || continue
+		case "$(readlink -f "$dev/device")" in
+		*/usb*) usb=1 ;;
+		*) usb=0 ;;
+		esac
+		echo "$usb $address"
+	done | sort | head -n 1 | cut -d' ' -f2
+)
+
+if [ -z "$mac" ]; then
+	echo "utone-hostname: no physical Ethernet port found, keeping hostname $current"
+	exit 0
+fi
+
+new="utone-$(printf %s "$mac" | tr -d ':' | cut -c7-12)"
+[ "$new" != "$current" ] || keep "already named after the MAC address"
+if [ "$dry_run" = 1 ]; then
+	echo "$new"
+	exit 0
+fi
+
+echo "utone-hostname: $current -> $new"
+printf '%s\n' "$new" >/etc/hostname
+hostname "$new"
+# live-config maps the old name to 127.0.1.1; keep it resolvable
+if grep -q '^127\.0\.1\.1[[:space:]]' /etc/hosts; then
+	sed -i "s|^127\.0\.1\.1[[:space:]].*|127.0.1.1 $new|" /etc/hosts
+else
+	printf '127.0.1.1 %s\n' "$new" >>/etc/hosts
+fi
