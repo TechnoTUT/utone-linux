@@ -5,7 +5,7 @@
 このリポジトリは、学内DJイベント "The Utopia Tone" のエッジデバイスを容易に動作させるためのDebian Live環境を提供します。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)(NDI送受信とデジタルサイネージ)、[booth-display](https://github.com/TechnoTUT/booth-display)(ブースディスプレイのコントローラ)、[dmxctl](https://github.com/TechnoTUT/dmxctl)(DMX照明コントローラ)を含みます。  
 
 > [!IMPORTANT]
-> このリポジトリのソースは公開していますが、**ビルドしたイメージは公開していません**。イメージには、ビルド時に NDI のサイトから取得する NDI ランタイム(NDI SDK のライセンスでは再配布できません)と、(今のところ)GPL の Ableton Link を静的にリンクした版の dmxctl が入っているためです。イメージは非公開リポジトリ TechnoTUT/utone-linux-releases に置いています。公開したり、公開のレジストリに置いたりしないでください。  
+> このリポジトリのソースは公開していますが、**ビルドしたイメージは公開していません**。イメージには、ビルド時に NDI のサイトから取得する NDI ランタイム(NDI SDK のライセンスでは再配布できません)が入っているためです(2026-11-22 より前に作ったイメージには、GPL の Ableton Link を静的にリンクした版の dmxctl も入っています)。イメージは非公開リポジトリ TechnoTUT/utone-linux-releases に置いています。公開したり、公開のレジストリに置いたりしないでください。  
 
 ## 使い方
 [Releases](https://github.com/TechnoTUT/utone-linux/releases)(メンバーのみ)からイメージをダウンロードするか、[ビルド方法](#ビルド方法)の手順でビルドし、DVDまたはUSBメモリに書き込みます。USBメモリに書き込む場合は、[Rufus](https://rufus.ie/)等のツールを使用します。  
@@ -157,6 +157,6 @@ printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | po
 このリポジトリのファイルは[MITライセンス](LICENSE)で公開しています。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)と[booth-display](https://github.com/TechnoTUT/booth-display)もMITライセンスです。  
 
 ビルドしたISOイメージには、ほかのライセンスのソフトウェアも含まれます:  
-- [dmxctl](https://github.com/TechnoTUT/dmxctl) にはまだライセンスのファイルがありません。ここで固定している版は [Ableton Link](https://github.com/Ableton/link)(GPLv2以降)を静的にリンクしており、そのソースはイメージ内の `/opt/dmxctl` に入っています。dmxctl の新しい版は Carabiner を使い、Link を含みません。イメージを他者に配布するには dmxctl のソースをGPL互換の条件で提供する必要があるため、イメージは組織内にとどめてください。
+- [dmxctl](https://github.com/TechnoTUT/dmxctl) にはまだライセンスのファイルがありません。そのソースはイメージ内の `/opt/dmxctl` に入っています。ここで固定している版は [Ableton Link](https://github.com/Ableton/link)(GPLv2以降)を含まず、TCP で Carabiner に接続します(Carabiner はイメージに入っていません)。dmxctl にライセンスができるまでは、イメージを他者に配布しないでください。
 - NDI SDK for LinuxのNDIランタイムにはNDI SDKのライセンスが適用されます。NDI®はVizrt NDI ABの登録商標です
 - Debianからインストールされるパッケージはそれぞれのライセンスに従います(イメージ内の `/usr/share/doc/*/copyright` を参照)
