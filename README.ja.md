@@ -136,6 +136,23 @@ make build
 make clean
 ```
 
+### 仮想マシン用のディスクイメージ (qcow2)
+ISO はハイブリッドイメージなので、ディスクとしても起動できます。仮想マシン (QEMU/KVM、KubeVirt) で使うときは、qcow2 に変換します (`qemu-utils` が必要です。Dev Container には入っています)。
+```bash
+make qcow2
+```
+`work` ディレクトリ内に `utone-linux-amd64.qcow2` が生成されます。ISO と同じように、BIOS でブートメニューから起動します。ライブシステムと同じ読み取り専用のイメージなので、変更は終了時に失われ、永続ストレージもありません。
+```bash
+qemu-system-x86_64 -enable-kvm -m 3072 -smp 2 \
+  -drive file=work/utone-linux-amd64.qcow2,if=virtio,format=qcow2,readonly=on \
+  -netdev user,id=n0 -device virtio-net-pci,netdev=n0
+```
+KubeVirt では、ファイルをコンテナイメージ (containerDisk) に入れて、`containerDisk` のボリュームとして使います。
+```bash
+printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | podman build -t <registry>/utone-linux-disk -f - work
+```
+イメージには NDI のランタイムと dmxctl が入っているので、このファイルと、これから作ったコンテナイメージは、組織の外に出さないでください。
+
 ## ライセンス
 このリポジトリのファイルは[MITライセンス](LICENSE)で公開しています。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)と[booth-display](https://github.com/TechnoTUT/booth-display)もMITライセンスです。  
 
