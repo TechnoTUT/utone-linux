@@ -79,7 +79,7 @@ NDI入力には、公式NDI SDK for LinuxのNDIランタイム(`libndi.so.6`)を
 ### DMX照明
 [dmxctl](https://github.com/TechnoTUT/dmxctl) は、デスクトップ環境なしで画面に直接(KMS/DRM)表示する `dmxctl-kmsdrm` として入っています。コンソール(TTY)またはSSHから起動すると、接続したディスプレイに全画面で表示されます:  
 ```bash
-dmxctl-kmsdrm
+dmxctl-kmsdrm kmsdrm
 ```
 自動起動を有効にするには、サービスを有効化します:  
 ```bash
@@ -89,7 +89,7 @@ systemctl --user enable --now dmxctl.service
 - 他のアプリ(`nrx` など)が画面を使っている間は起動できません
 - Live環境のユーザーは `video`・`input`・`dialout` グループに入っているので、画面・キーボード/マウス・USB-DMX(`/dev/ttyUSB0`)は追加の設定なしで使えます
 - 設定は `~/.config/dmxctl/` に保存されます。再起動後も残すには保存領域を使ってください
-- 表示の拡大率は `DMXCTL_SCALE=1.5 dmxctl-kmsdrm` のように指定します
+- 表示の拡大率は `DMXCTL_SCALE=1.5 dmxctl-kmsdrm kmsdrm` のように指定します
 
 詳細は [dmxctl の README](https://github.com/TechnoTUT/dmxctl) を参照してください。
 

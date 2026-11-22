@@ -79,7 +79,7 @@ See the [booth-display README](https://github.com/TechnoTUT/booth-display) for d
 ### DMX lighting
 [dmxctl](https://github.com/TechnoTUT/dmxctl) is included as `dmxctl-kmsdrm`, the build that draws directly to the display (KMS/DRM) without a desktop environment. Run it from the console (TTY) or over SSH; the UI appears fullscreen on the connected display:  
 ```bash
-dmxctl-kmsdrm
+dmxctl-kmsdrm kmsdrm
 ```
 To start it automatically, enable the service:  
 ```bash
@@ -89,7 +89,7 @@ systemctl --user enable --now dmxctl.service
 - It cannot start while another app (for example `nrx`) is using the display.
 - The live user is in the `video`, `input` and `dialout` groups, so the display, keyboard/mouse and USB-DMX (`/dev/ttyUSB0`) work without extra setup.
 - Settings are saved to `~/.config/dmxctl/`. Use persistent storage to keep them after reboot.
-- Set the UI scale with `DMXCTL_SCALE=1.5 dmxctl-kmsdrm`.
+- Set the UI scale with `DMXCTL_SCALE=1.5 dmxctl-kmsdrm kmsdrm`.
 
 See the [dmxctl README](https://github.com/TechnoTUT/dmxctl) for details.
 
