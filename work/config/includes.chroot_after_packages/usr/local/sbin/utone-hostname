@@ -6,7 +6,10 @@
 # survives reboots without persistent storage.
 #
 # A name chosen on purpose is left alone: the boot option hostname=<name>, or
-# a hostname kept in persistent storage. Only the live default is replaced.
+# any other hostname set by hand. Replaced are the live default (debian) and
+# names this script made itself (utone-xxxxxx): with persistent storage,
+# /etc/hostname survives, and a stick moved to another PC must not keep the
+# name of the first one.
 #
 # Which NIC: physical Ethernet only (no virtual or Wi-Fi devices), onboard
 # before USB, then the lowest MAC. A USB adapter plugged in later therefore
@@ -15,7 +18,8 @@
 #   utone-hostname            set the hostname
 #   utone-hostname --dry-run  print what would happen
 #
-# For tests: UTONE_SYSFS (default /sys/class/net), UTONE_CURRENT_HOSTNAME.
+# For tests: UTONE_SYSFS (default /sys/class/net), UTONE_CURRENT_HOSTNAME,
+# UTONE_CMDLINE (default /proc/cmdline).
 set -eu
 
 SYSFS=${UTONE_SYSFS:-/sys/class/net}
@@ -23,12 +27,23 @@ dry_run=0
 [ "${1:-}" = "--dry-run" ] && dry_run=1
 
 current=${UTONE_CURRENT_HOSTNAME:-$(cat /proc/sys/kernel/hostname)}
+
+keep() {
+	echo "utone-hostname: keeping hostname $current ($1)"
+	exit 0
+}
+
+# hostname=<name> on the boot options was a deliberate choice
+for word in $(cat "${UTONE_CMDLINE:-/proc/cmdline}"); do
+	case "$word" in
+	hostname=* | live-config.hostname=*) keep "set on the boot options" ;;
+	esac
+done
+
 case "$current" in
 debian | localhost | "") ;;
-*)
-	echo "utone-hostname: keeping hostname $current"
-	exit 0
-	;;
+utone-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; # ours, from an earlier boot
+*) keep "set by hand" ;;
 esac
 
 # One line per candidate: "<1 if USB> <mac>"; the first after sorting wins.
@@ -53,6 +68,7 @@ if [ -z "$mac" ]; then
 fi
 
 new="utone-$(printf %s "$mac" | tr -d ':' | cut -c7-12)"
+[ "$new" != "$current" ] || keep "already named after the MAC address"
 if [ "$dry_run" = 1 ]; then
 	echo "$new"
 	exit 0

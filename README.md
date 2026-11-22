@@ -46,7 +46,7 @@ If you want to change arguments such as the transmission name, resolution, or fr
 vim ~/.config/systemd/user/ntx.service
 systemctl --user enable --now ntx.service
 ```
-The hostname is set at boot to `utone-` plus the last six hex digits of the MAC address (for example `utone-a1b2c3`), so every machine has a unique name and a unique NDI sender name. To choose a name yourself, add `hostname=<name>` to the boot options: any name other than the live default `debian` is left alone. `sudo hostnamectl set-hostname <new hostname>` works until the next reboot.  
+The hostname is set at boot to `utone-` plus the last six hex digits of the MAC address (for example `utone-a1b2c3`), so every machine has a unique name and a unique NDI sender name. To choose a name yourself, add `hostname=<name>` to the boot options. A name set by hand is kept as well; only `debian` and names of the form `utone-xxxxxx` are replaced, so a USB drive with persistent storage that is moved to another PC gets that PC's name. `sudo hostnamectl set-hostname <new hostname>` works until the next reboot.  
 
 ### Signage
 Signage is provided by moip-toolkit. Start the Web UI service, then upload an image from your browser to show it fullscreen on the connected display:  
