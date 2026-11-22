@@ -8,7 +8,7 @@ This repository provides a Debian Live environment to easily run edge devices fo
 > This is the private repository for TechnoTUT members. Built images contain dmxctl (private, links the GPL-licensed Ableton Link) and the NDI runtime from the NDI SDK, so do not distribute images or this repository outside the organization. The public version without dmxctl is [utone-linux-public](https://github.com/TechnoTUT/utone-linux-public).  
 
 ## How to use
-Download the image from [Releases](https://github.com/TechnoTUT/utone-linux/releases) (members only) or build it as described in [How to build](#how-to-build), then write it to a DVD or USB drive. To write to a USB drive, use a tool like [Rufus](https://rufus.ie/).  
+Download the image from [Releases](https://github.com/TechnoTUT/utone-linux-releases/releases) (members only) or build it as described in [How to build](#how-to-build), then write it to a DVD or USB drive. To write to a USB drive, use a tool like [Rufus](https://rufus.ie/).  
 If you want to keep settings after reboot, specify the size of the persistent storage in Rufus settings. 1GB is sufficient for most cases. If you plan to use NDI transmission or signage, setting up persistent storage is recommended.  
 
 Insert the completed DVD or USB drive into your PC and power it on to boot into the Live environment.  
@@ -154,7 +154,7 @@ printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | po
 The image contains the NDI runtime and dmxctl, so keep it, and any container image made from it, inside the organization.  
 
 ### Releases
-Pushing a tag `v*` (for example `v26.11.4`) builds the ISO and the qcow2 image in GitHub Actions (`.github/workflows/build-image.yml`), boots the image under QEMU/KVM to check that it reaches a login prompt with a MAC-derived hostname, and attaches `utone-linux-amd64.hybrid.iso`, `utone-linux-amd64.qcow2` and `SHA256SUMS` to the release. It takes about an hour. The workflow runs only in the private repository: the image contains the NDI runtime and dmxctl, so keep the release assets inside the organization. A pull request that changes the workflow or the Makefile runs the same build and test without publishing.
+Pushing a tag `v*` (for example `v26.11.4`) builds the ISO and the qcow2 image in GitHub Actions (`.github/workflows/build-image.yml`), boots the image under QEMU/KVM to check that it reaches a login prompt with a MAC-derived hostname, and attaches `utone-linux-amd64.hybrid.iso`, `utone-linux-amd64.qcow2` and `SHA256SUMS` to a release of the private repository [TechnoTUT/utone-linux-releases](https://github.com/TechnoTUT/utone-linux-releases) (the image contains the NDI runtime, so it is not published here). It takes about an hour. Publishing needs the secret `RELEASES_TOKEN`: a fine-grained personal access token with "Contents: read and write" on that repository only. The job runs only in TechnoTUT/utone-linux, not in forks. A pull request that changes the workflow or the Makefile runs the same build and test without publishing.
 
 ## License
 The files in this repository are released under the [MIT License](LICENSE). [moip-toolkit](https://github.com/TechnoTUT/moip-toolkit) and [booth-display](https://github.com/TechnoTUT/booth-display) are also MIT-licensed.  

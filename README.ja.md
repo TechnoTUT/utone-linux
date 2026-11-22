@@ -8,7 +8,7 @@
 > これはTechnoTUTメンバー向けの非公開リポジトリです。ビルドしたイメージには dmxctl(非公開。GPLライセンスのAbleton Linkを組み込み)とNDI SDKのNDIランタイムが含まれるため、イメージやこのリポジトリを組織外に配布しないでください。dmxctl を含まない公開版は [utone-linux-public](https://github.com/TechnoTUT/utone-linux-public) です。  
 
 ## 使い方
-[Releases](https://github.com/TechnoTUT/utone-linux/releases)(メンバーのみ)からイメージをダウンロードするか、[ビルド方法](#ビルド方法)の手順でビルドし、DVDまたはUSBメモリに書き込みます。USBメモリに書き込む場合は、[Rufus](https://rufus.ie/)等のツールを使用します。  
+[Releases](https://github.com/TechnoTUT/utone-linux-releases/releases)(メンバーのみ)からイメージをダウンロードするか、[ビルド方法](#ビルド方法)の手順でビルドし、DVDまたはUSBメモリに書き込みます。USBメモリに書き込む場合は、[Rufus](https://rufus.ie/)等のツールを使用します。  
 再起動しても設定が保持されるようにするには、Rufusの設定で保存領域のサイズを指定します。1GB程度で十分です。NDI送信やサイネージの設定を行う場合には、保存領域の設定を推奨します。
 
 完成したDVDまたはUSBメモリをPCに挿入し、電源を投入するとLive環境が起動します。
@@ -154,7 +154,7 @@ printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | po
 イメージには NDI のランタイムと dmxctl が入っているので、このファイルと、これから作ったコンテナイメージは、組織の外に出さないでください。
 
 ### リリース
-タグ `v*` (例: `v26.11.4`) を push すると、GitHub Actions (`.github/workflows/build-image.yml`) が ISO と qcow2 イメージをビルドし、QEMU/KVM で起動して、MAC アドレス由来のホスト名でログインプロンプトまで到達することを確かめてから、`utone-linux-amd64.hybrid.iso`、`utone-linux-amd64.qcow2`、`SHA256SUMS` をリリースに添付します。約 1 時間かかります。このワークフローは、プライベートリポジトリでだけ動きます。イメージに NDI のランタイムと dmxctl が入っているので、リリースのファイルは組織の外に出さないでください。ワークフローや Makefile を変える PR では、公開せずに同じビルドとテストが動きます。
+タグ `v*` (例: `v26.11.4`) を push すると、GitHub Actions (`.github/workflows/build-image.yml`) が ISO と qcow2 イメージをビルドし、QEMU/KVM で起動して、MAC アドレス由来のホスト名でログインプロンプトまで到達することを確かめてから、`utone-linux-amd64.hybrid.iso`、`utone-linux-amd64.qcow2`、`SHA256SUMS` を、非公開リポジトリ [TechnoTUT/utone-linux-releases](https://github.com/TechnoTUT/utone-linux-releases) のリリースに添付します(イメージに NDI のランタイムが入っているので、ここでは公開しません)。約 1 時間かかります。公開にはシークレット `RELEASES_TOKEN` が要ります。そのリポジトリだけに "Contents: read and write" を許可した、fine-grained personal access token です。このジョブは、フォークでは動かず、TechnoTUT/utone-linux でだけ動きます。ワークフローや Makefile を変える PR では、公開せずに同じビルドとテストが動きます。
 
 ## ライセンス
 このリポジトリのファイルは[MITライセンス](LICENSE)で公開しています。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)と[booth-display](https://github.com/TechnoTUT/booth-display)もMITライセンスです。  

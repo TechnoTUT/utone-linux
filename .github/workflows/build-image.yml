@@ -4,8 +4,10 @@
 #   pull request       build and boot-test only, when this workflow or the Makefile changes
 #   manual run         build and boot-test only
 #
-# The image contains the NDI runtime and dmxctl, which must not leave the organization, so this runs only in the
-# private repository. (The file is mirrored to the public one by sync-public.yml; there the job is skipped.)
+# The image contains the NDI runtime, which must not be published, so the release is made in the private repository
+# TechnoTUT/utone-linux-releases, not here. That needs a token: the secret RELEASES_TOKEN, a fine-grained personal access
+# token with "Contents: read and write" on TechnoTUT/utone-linux-releases only. The job runs only in TechnoTUT/utone-linux
+# (not in forks), and a pull request builds and tests without publishing.
 name: Build image
 
 on:
@@ -18,7 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # to create the release
+  contents: read
 
 concurrency:
   group: build-image-${{ github.ref }}
@@ -89,14 +91,17 @@ jobs:
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/')
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          RELEASES_REPO: TechnoTUT/utone-linux-releases
         run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::the secret RELEASES_TOKEN is not set"; exit 1; fi
           cd work
           sha256sum utone-linux-amd64.hybrid.iso utone-linux-amd64.qcow2 > SHA256SUMS
           cat SHA256SUMS
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" --clobber utone-linux-amd64.hybrid.iso utone-linux-amd64.qcow2 SHA256SUMS
+          if gh release view "$GITHUB_REF_NAME" -R "$RELEASES_REPO" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" -R "$RELEASES_REPO" --clobber utone-linux-amd64.hybrid.iso utone-linux-amd64.qcow2 SHA256SUMS
           else
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
+            gh release create "$GITHUB_REF_NAME" -R "$RELEASES_REPO" --target main --title "$GITHUB_REF_NAME" \
+              --notes "Built from TechnoTUT/utone-linux $GITHUB_REF_NAME ($GITHUB_SHA) by GitHub Actions: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
               utone-linux-amd64.hybrid.iso utone-linux-amd64.qcow2 SHA256SUMS
           fi
