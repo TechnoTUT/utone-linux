@@ -1,0 +1,49 @@
+# Publishes the builder image (build/Containerfile) on GHCR, so that `make build`
+# can pull it instead of building it. The tag is the hash of the Containerfile,
+# the same one the Makefile computes, so every checkout pulls the image that
+# matches its Containerfile.
+#
+# The image contains only toolchains and image tools (no NDI runtime), so it can
+# be public: after the first push, set the package visibility to public in the
+# organization's package settings, so that it can be pulled without logging in.
+name: Builder image
+
+on:
+  push:
+    branches: [main]
+    paths: [build/Containerfile, .github/workflows/builder-image.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.repository == 'TechnoTUT/utone-linux'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compute the tag
+        id: tag
+        run: echo "tag=$(sha256sum build/Containerfile | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: build
+          file: build/Containerfile
+          push: true
+          tags: |
+            ghcr.io/technotut/utone-linux-builder:${{ steps.tag.outputs.tag }}
+            ghcr.io/technotut/utone-linux-builder:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=Build environment for utone-linux
