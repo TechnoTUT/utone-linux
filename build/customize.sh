@@ -5,10 +5,11 @@ ROOT=$1
 TOP=$(cd "$(dirname "$0")/.." && pwd)
 in_root() { chroot "$ROOT" "$@"; }
 
-# Files of this repository and the applications built by build-apps.sh
-cp -a "$TOP/rootfs/." "$ROOT/"
-for d in "$TOP"/out/apps/*/; do cp -a "$d." "$ROOT/"; done
-chown -R root:root "$ROOT/etc" "$ROOT/usr"
+# Files of this repository and the applications built by build-apps.sh, owned
+# by root. Not "chown -R" afterwards: it would clear the setuid bits and the
+# groups of the packaged files (sudo, /etc/shadow, ...).
+cp -a --no-preserve=ownership "$TOP/rootfs/." "$ROOT/"
+for d in "$TOP"/out/apps/*/; do cp -a --no-preserve=ownership "$d." "$ROOT/"; done
 chmod 440 "$ROOT/etc/sudoers.d/utone"
 in_root ldconfig
 
