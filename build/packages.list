@@ -6,7 +6,8 @@ intel-microcode amd64-microcode
 firmware-intel-graphics firmware-intel-misc firmware-realtek firmware-iwlwifi
 # Network and login
 network-manager wpasupplicant iproute2 iputils-ping openssh-server
-avahi-daemon libnss-mdns sudo vim-tiny less ca-certificates tzdata procps
+# libnss-myhostname: the hostname always resolves, whatever it is set to
+avahi-daemon libnss-mdns libnss-myhostname sudo vim-tiny less ca-certificates tzdata procps
 # Display, sound and video: moip-toolkit, booth-display, dmxctl
 libsdl2-2.0-0 libasound2t64 alsa-utils
 libgl1-mesa-dri libegl1 libegl-mesa0 libgles2 libgbm1
