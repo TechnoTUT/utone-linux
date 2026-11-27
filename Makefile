@@ -19,7 +19,7 @@ help:
 	@echo "Usage:"
 	@echo "  make build       - Build the disk image (out/$(IMAGE_NAME).img) and the ISO (out/$(IMAGE_NAME).iso)"
 	@echo "  make apps        - Build only the applications (out/apps)"
-	@echo "  make test        - Boot the disk image in QEMU and check that it reaches the login prompt"
+	@echo "  make test        - Boot the disk image and the ISO in QEMU and check that they reach the login prompt"
 	@echo "  make qcow2       - Convert the disk image to qcow2 for virtual machines"
 	@echo "  make shell       - Open a shell in the builder container"
 	@echo "  make update-ndi  - Fetch the latest NDI SDK on the next build"
