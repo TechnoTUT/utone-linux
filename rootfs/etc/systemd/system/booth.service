@@ -1,0 +1,17 @@
+[Unit]
+Description=Booth Display Controller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# The configuration is edited from the web UI (port 8080) or in
+# /var/lib/booth-display/config.yaml. It starts as a copy of the default.
+User=utone
+StateDirectory=booth-display
+ExecStartPre=/bin/sh -c 'test -e %S/booth-display/config.yaml || cp /usr/share/booth-display/config.yaml %S/booth-display/config.yaml'
+ExecStart=/usr/bin/display-controller -config %S/booth-display/config.yaml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

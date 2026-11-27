@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/moip web --static /usr/share/moip-toolkit/public --engine /usr/bin/moip-engine "$@"

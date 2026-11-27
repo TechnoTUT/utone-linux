@@ -1,0 +1,5 @@
+# Settings for moip-tx.service (sudo systemctl restart moip-tx after editing).
+# The source is sent as "<hostname> (<MOIP_TX_NAME>)".
+MOIP_TX_NAME="TX"
+# Device and format, see `moip tx -h` and `moip devices`.
+MOIP_TX_ARGS="-d 0 --width 1280 --height 720 --fps 60 --no-audio"

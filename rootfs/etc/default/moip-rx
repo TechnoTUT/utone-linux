@@ -1,0 +1,6 @@
+# Settings for moip-rx.service (sudo systemctl restart moip-rx after editing).
+# NDI source to show, as listed by `moip discover`, e.g. "HOST (TX)".
+MOIP_RX_SOURCE="__SOURCE_NAME__"
+# Other options, see `moip rx -h`. To show it on a desktop instead of KMS/DRM:
+# --fullscreen --video-driver auto
+MOIP_RX_ARGS=""

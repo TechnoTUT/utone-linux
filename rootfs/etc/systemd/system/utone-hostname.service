@@ -1,0 +1,18 @@
+[Unit]
+Description=Name this machine after its MAC address
+# The network drivers must be loaded (udev), and avahi-daemon and the DHCP
+# client must see the final name, so this runs between them.
+After=systemd-udev-trigger.service systemd-remount-fs.service
+Before=avahi-daemon.service network-pre.target NetworkManager.service
+Wants=network-pre.target
+DefaultDependencies=no
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/udevadm settle --timeout=10
+ExecStart=/usr/sbin/utone-hostname
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

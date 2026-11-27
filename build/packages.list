@@ -1,0 +1,18 @@
+# Packages of the root file system (Debian trixie, without recommends).
+# Base system
+systemd systemd-sysv systemd-timesyncd udev dbus kmod
+linux-image-amd64 initramfs-tools zstd
+intel-microcode amd64-microcode
+firmware-intel-graphics firmware-intel-misc firmware-realtek firmware-iwlwifi
+# Network and login
+network-manager wpasupplicant iproute2 iputils-ping openssh-server
+avahi-daemon libnss-mdns sudo vim-tiny less ca-certificates tzdata procps
+# Display, sound and video: moip-toolkit, booth-display, dmxctl
+libsdl2-2.0-0 libasound2t64 alsa-utils
+libgl1-mesa-dri libegl1 libegl-mesa0 libgles2 libgbm1
+libva2 libva-drm2 intel-media-va-driver-non-free vainfo
+ffmpeg libx264-164
+# The NDI runtime (libndi) uses Avahi
+libavahi-client3 libavahi-common3
+# Japanese fonts for dmxctl
+fonts-noto-cjk

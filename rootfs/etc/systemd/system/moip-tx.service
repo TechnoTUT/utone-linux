@@ -1,0 +1,17 @@
+[Unit]
+Description=moip-toolkit NDI sender
+After=network-online.target avahi-daemon.service
+Wants=network-online.target
+
+[Service]
+# Sends a capture device as NDI. Settings: /etc/default/moip-tx
+User=utone
+EnvironmentFile=/etc/default/moip-tx
+ExecStart=/usr/bin/moip tx -n ${MOIP_TX_NAME} $MOIP_TX_ARGS
+Restart=always
+RestartSec=3
+MemoryHigh=1G
+MemoryMax=1500M
+
+[Install]
+WantedBy=multi-user.target

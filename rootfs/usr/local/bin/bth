@@ -1,0 +1,5 @@
+#!/bin/sh
+mkdir -p "$HOME/.config/booth-display"
+c="$HOME/.config/booth-display/config.yaml"
+[ -e "$c" ] || cp /usr/share/booth-display/config.yaml "$c"
+exec /usr/bin/display-controller -config "$c" "$@"

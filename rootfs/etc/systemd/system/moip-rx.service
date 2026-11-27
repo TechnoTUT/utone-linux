@@ -1,0 +1,20 @@
+[Unit]
+Description=moip-toolkit NDI receiver
+After=network-online.target avahi-daemon.service
+Wants=network-online.target
+
+[Service]
+# Renders straight to the display via KMS/DRM. Settings: /etc/default/moip-rx
+User=utone
+EnvironmentFile=/etc/default/moip-rx
+ExecStart=/usr/bin/moip rx -s ${MOIP_RX_SOURCE} $MOIP_RX_ARGS
+RuntimeDirectory=moip-rx
+Environment=XDG_RUNTIME_DIR=%t/moip-rx
+Restart=always
+RestartSec=3
+# Cap memory so a runaway process is killed (and restarted) instead of taking down the OS
+MemoryHigh=1G
+MemoryMax=1500M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,2 @@
+# Faster to build and to unpack than the default
+COMPRESS=zstd

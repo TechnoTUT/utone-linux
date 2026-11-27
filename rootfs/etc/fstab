@@ -1,0 +1,6 @@
+# The root file system stays read-only. utone-init mounts the utone-data
+# partition on /data and the writable overlays on /etc, /home and /var/lib.
+LABEL=utone-root  /         ext4   ro,noatime              0 1
+LABEL=UTONE-EFI   /boot/efi vfat   ro,noauto,nofail,umask=0077 0 2
+tmpfs             /var/tmp  tmpfs  nosuid,nodev,mode=1777  0 0
+tmpfs             /var/cache tmpfs nosuid,nodev,mode=0755  0 0

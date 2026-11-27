@@ -1,0 +1,38 @@
+#!/bin/sh
+# utone-init: runs as /sbin/init. Mounts the data partition (label utone-data)
+# on /data, puts writable overlays from it over /etc, /home and /var/lib, then
+# starts systemd. Without a data partition (e.g. booted from the ISO), the
+# overlays live in RAM and changes are lost at shutdown.
+PATH=/usr/sbin:/usr/bin
+
+mountpoint -q /proc || mount -t proc -o nosuid,nodev,noexec proc /proc
+mountpoint -q /sys || mount -t sysfs -o nosuid,nodev,noexec sysfs /sys
+mountpoint -q /dev || mount -t devtmpfs -o mode=0755,nosuid devtmpfs /dev
+
+find_data() {
+    # USB disks can show up a little after the kernel starts.
+    for i in 1 2 3 4; do
+        dev=$(blkid -L utone-data 2>/dev/null) && [ -n "$dev" ] && { echo "$dev"; return; }
+        sleep 1
+    done
+}
+
+mkdir -p /data 2>/dev/null
+dev=$(find_data)
+if [ -n "$dev" ]; then
+    e2fsck -p "$dev" >/dev/null 2>&1
+    mount -o noatime "$dev" /data || dev=""
+fi
+if [ -z "$dev" ]; then
+    echo "utone-init: no utone-data partition, settings are kept in RAM only" >/dev/kmsg
+    mount -t tmpfs -o mode=0755 tmpfs /data
+fi
+
+for d in etc home var/lib; do
+    mkdir -p /data/overlay/$d/upper /data/overlay/$d/work
+    mount -t overlay overlay \
+        -o lowerdir=/$d,upperdir=/data/overlay/$d/upper,workdir=/data/overlay/$d/work /$d ||
+        echo "utone-init: cannot mount the overlay on /$d" >/dev/kmsg
+done
+
+exec /usr/lib/systemd/systemd "$@"
