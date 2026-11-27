@@ -2,6 +2,8 @@
 # Base system
 systemd systemd-sysv systemd-timesyncd udev dbus kmod
 linux-image-amd64 initramfs-tools zstd
+# busybox: the initramfs needs its mount (loop devices) to boot the ISO
+busybox
 intel-microcode amd64-microcode
 firmware-intel-graphics firmware-intel-misc firmware-realtek firmware-iwlwifi
 # Network and login
