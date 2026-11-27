@@ -1,21 +1,4 @@
-work/cache
-work/chroot
-work/binary
-work/.build/bootstrap
-work/.build/bootstrap_*
-work/.build/binary_chroot
-work/.build/binary_*
-work/.build/chroot_*
-work/.build/config
-work/.lock
-work/chroot.*
-work/binary.*
-work/live-*
-*.iso
-work/*.iso
-work/*.build
-work/*.log
-work/*.packages
-work/*.contents
-work/*.zsync
-work/*.files
+out/
+cache/
+# the Yocto experiment (branch yocto)
+yocto/

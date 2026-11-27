@@ -1,0 +1,38 @@
+# Build environment for utone-linux: the toolchains for the applications
+# (Rust, Go, Node.js) and the tools that assemble the image.
+FROM docker.io/library/debian:trixie
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl git make xz-utils zstd \
+      gcc g++ pkg-config cmake \
+      libsdl2-dev libasound2-dev libudev-dev \
+      libdrm-dev libgbm-dev libegl-dev libgles-dev libxext-dev \
+      mmdebstrap e2fsprogs dosfstools mtools fdisk uuid-runtime \
+      squashfs-tools xorriso bmap-tools systemd-boot-efi qemu-utils \
+ && rm -rf /var/lib/apt/lists/*
+
+ARG GO_VERSION=1.27.4
+ARG GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+RUN curl -fsSL -o /tmp/go.tgz https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz \
+ && echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \
+ && tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz
+
+ARG NODE_VERSION=26.13.1
+ARG NODE_SHA256=5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864
+RUN curl -fsSL -o /tmp/node.txz https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz \
+ && echo "${NODE_SHA256}  /tmp/node.txz" | sha256sum -c - \
+ && mkdir /usr/local/node && tar -C /usr/local/node --strip-components=1 -xJf /tmp/node.txz && rm /tmp/node.txz
+
+ARG RUST_VERSION=1.100.0
+ENV RUSTUP_HOME=/usr/local/rustup
+RUN curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs \
+    | CARGO_HOME=/usr/local/cargo sh -s -- -y --profile minimal --default-toolchain ${RUST_VERSION} --no-modify-path
+
+ENV PATH=/usr/local/cargo/bin:/usr/local/go/bin:/usr/local/node/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RUN git config --system --add safe.directory '*'
+
+# Boot test (make test). A separate layer, so that the toolchains above stay cached.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends qemu-system-x86 ovmf \
+ && rm -rf /var/lib/apt/lists/*
