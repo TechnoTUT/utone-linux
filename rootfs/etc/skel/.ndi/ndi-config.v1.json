@@ -12,7 +12,7 @@
     },
     "networks" : {
       "ips" : "",
-      "discovery" : "10.11.230.254"
+      "discovery" : "10.12.230.254"
     },
     "groups" : {
       "recv" : "public",

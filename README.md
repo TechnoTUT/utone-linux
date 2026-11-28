@@ -98,7 +98,9 @@ See each application's README for details.
 
 ### NDI runtime
 
-The NDI runtime (`libndi.so.6`) is taken from the official NDI SDK at build time and installed to `/usr/local/lib`. NDI settings (such as the discovery server) are in `~/.ndi/ndi-config.v1.json`.
+The NDI runtime (`libndi.so.6`) is taken from the official NDI SDK at build time and installed to `/usr/local/lib`. NDI settings are in `~/.ndi/ndi-config.v1.json`.
+
+Sources are found through the NDI Discovery Server of the TechnoTUT network, `10.12.230.254` (`ndi.svc.technotut.net`, AV VLAN 20; see [TechnoTUT/Infra](https://github.com/TechnoTUT/Infra)). Where it cannot be reached, no sources are found: to use NDI on another network, set `"discovery"` to `""` in that file to find sources with mDNS instead.
 
 ## Using the ISO
 

@@ -98,7 +98,9 @@ dmxctl kmsdrm                   # dmxctl(終了は Ctrl+Q)
 
 ### NDI ランタイム
 
-NDI ランタイム(`libndi.so.6`)は、ビルド時に公式 NDI SDK から取り出して `/usr/local/lib` に入れています。NDI の設定(探索サーバーなど)は `~/.ndi/ndi-config.v1.json` です。
+NDI ランタイム(`libndi.so.6`)は、ビルド時に公式 NDI SDK から取り出して `/usr/local/lib` に入れています。NDI の設定は `~/.ndi/ndi-config.v1.json` です。
+
+ソースは TechnoTUT Network の NDI Discovery Server `10.12.230.254`(`ndi.svc.technotut.net`、AV VLAN 20。[TechnoTUT/Infra](https://github.com/TechnoTUT/Infra) を参照)で検出します。このサーバーに接続できないネットワークでは、ソースが見つかりません。ほかのネットワークで NDI を使うときは、このファイルの `"discovery"` を `""` にすると、mDNS で検出します。
 
 ## ISO の使い方
 
