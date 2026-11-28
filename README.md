@@ -7,7 +7,7 @@ A minimal Debian (trixie) image for the edge devices of the DJ event "The Utopia
 There is no desktop environment and no compiler, and the root file system is read-only. You can log in a few seconds after power on, and the applications draw straight to the display (KMS/DRM).
 
 > [!IMPORTANT]
-> The source in this repository is public, but **the built images are not**: they contain the NDI runtime, downloaded from NDI at build time, which the NDI SDK license does not let us redistribute. The images are kept in the private repository TechnoTUT/utone-linux-releases. Do not publish them or push them to a public registry.
+> The source in this repository is public, but **the built images are not**: they contain the NDI runtime, downloaded from NDI at build time, which the NDI SDK license does not let us redistribute.
 
 ## Images
 
