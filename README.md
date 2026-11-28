@@ -11,11 +11,15 @@ There is no desktop environment and no compiler, and the root file system is rea
 
 ## Images
 
+Releases have these files:
+
 | File | Use |
 |---|---|
-| `utone-linux.img` | Write to a USB memory or SSD. **Use this one normally.** Includes the 1 GiB `utone-data` partition that keeps settings |
-| `utone-linux.img.bmap` | Lets `bmaptool` write the `.img` faster |
+| `utone-linux.img.xz` | Disk image (xz-compressed) to write to a USB memory or SSD. **Use this one normally.** Includes the 1 GiB `utone-data` partition that keeps settings |
+| `utone-linux.img.bmap` | Lets `bmaptool` write the disk image faster |
 | `utone-linux.iso` | DVDs and quick tests. Settings are kept in RAM and lost at reboot |
+| `utone-linux.qcow2` | For virtual machines (see [Virtual machines](#virtual-machines)) |
+| `SHA256SUMS` | Checksums (`sha256sum -c SHA256SUMS`) |
 
 Target: x86-64 PCs with UEFI. Disable Secure Boot.
 
@@ -23,19 +27,19 @@ Target: x86-64 PCs with UEFI. Disable Secure Boot.
 
 ### Writing the image
 
-The `.img` file is a whole-disk image: write it to the **whole USB memory or disk**, not to a partition. Everything on the target is erased.
+The disk image is a whole-disk image: write it to the **whole USB memory or disk**, not to a partition. Everything on the target is erased. It does not need to be decompressed first.
 
 **Linux** (`/dev/sdX` is the target; check it with `lsblk`):
 
 ```bash
 # Faster with bmaptool (skips empty space)
-sudo bmaptool copy utone-linux.img /dev/sdX
+sudo bmaptool copy --bmap utone-linux.img.bmap utone-linux.img.xz /dev/sdX
 
 # Without bmaptool
-sudo dd if=utone-linux.img of=/dev/sdX bs=4M conv=fsync status=progress
+xz -dc utone-linux.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
-**Windows / Mac**: select `utone-linux.img` in [balenaEtcher](https://etcher.balena.io/) or [Rufus](https://rufus.ie/) (do not use the persistence setting of Rufus).
+**Windows / Mac**: select `utone-linux.img.xz` in [balenaEtcher](https://etcher.balena.io/) or [Rufus](https://rufus.ie/) (do not use the persistence setting of Rufus).
 
 ### Booting and logging in
 
@@ -133,6 +137,12 @@ make build
 - Later builds skip applications that did not change and reuse the Debian packages in `cache/`, so they take a few minutes.
 - Building accepts the NDI SDK license (the one the SDK installer shows). The SDK is kept in `cache/ndi` and reused; run `make update-ndi` before building to fetch the latest.
 - `make clean` removes the build output, `make purge` the caches as well.
+
+### Releases
+
+Pushing a tag `v*` (for example `v26.12.0`) runs `.github/workflows/build-image.yml` in GitHub Actions: it builds the images, boots them in QEMU/KVM (`make test`) and attaches the files of `make release` to a release of the private repository TechnoTUT/utone-linux-releases. This needs the secret `RELEASES_TOKEN`: a fine-grained personal access token with "Contents: read and write" on that repository only. A pull request that changes the build runs the same build and test without publishing.
+
+To make the release files by hand, run `make build` and then `make release`: they are put in `out/release`.
 
 ### Updating an application
 

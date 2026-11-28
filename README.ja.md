@@ -11,11 +11,15 @@
 
 ## イメージ
 
+リリースには次のファイルがあります。
+
 | ファイル | 用途 |
 |---|---|
-| `utone-linux.img` | USBメモリ・SSDに書き込んで使う。**通常はこちら**。設定を保存する `utone-data` パーティション(1GiB)を含む |
-| `utone-linux.img.bmap` | `bmaptool` で `.img` を速く書き込むための情報 |
+| `utone-linux.img.xz` | USBメモリ・SSDに書き込むディスクイメージ(xz 圧縮)。**通常はこちら**。設定を保存する `utone-data` パーティション(1GiB)を含む |
+| `utone-linux.img.bmap` | `bmaptool` でディスクイメージを速く書き込むための情報 |
 | `utone-linux.iso` | DVD、または動作確認用。設定はRAMにのみ保存され、再起動で消える |
+| `utone-linux.qcow2` | 仮想マシン用([仮想マシン](#仮想マシン)を参照) |
+| `SHA256SUMS` | チェックサム(`sha256sum -c SHA256SUMS`) |
 
 対象は UEFI の x86-64 PC です。セキュアブートは無効にしてください。
 
@@ -23,19 +27,19 @@
 
 ### 書き込み
 
-`.img` はディスク全体のイメージです。パーティションではなく、**USBメモリやディスク全体**に書き込みます。書き込み先のデータはすべて消えます。
+ディスクイメージはディスク全体のイメージです。パーティションではなく、**USBメモリやディスク全体**に書き込みます。書き込み先のデータはすべて消えます。展開せずにそのまま書き込めます。
 
 **Linux**(`/dev/sdX` は書き込み先。`lsblk` で必ず確認する):
 
 ```bash
 # bmaptool があれば速い(空き領域を書かない)
-sudo bmaptool copy utone-linux.img /dev/sdX
+sudo bmaptool copy --bmap utone-linux.img.bmap utone-linux.img.xz /dev/sdX
 
 # bmaptool が無いとき
-sudo dd if=utone-linux.img of=/dev/sdX bs=4M conv=fsync status=progress
+xz -dc utone-linux.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
-**Windows / Mac**: [balenaEtcher](https://etcher.balena.io/) または [Rufus](https://rufus.ie/) で `utone-linux.img` を選択して書き込みます(Rufus の保存領域の設定は使いません)。
+**Windows / Mac**: [balenaEtcher](https://etcher.balena.io/) または [Rufus](https://rufus.ie/) で `utone-linux.img.xz` を選択して書き込みます(Rufus の保存領域の設定は使いません)。
 
 ### 起動とログイン
 
@@ -133,6 +137,12 @@ make build
 - 2回目以降は、変更の無いアプリのビルドを省き、Debian のパッケージもキャッシュ(`cache/`)を使うため、数分で終わります
 - ビルドすると、NDI SDK のライセンス(SDK のインストーラが表示するもの)に同意したことになります。NDI SDK は `cache/ndi` に保存し、再利用します。最新の SDK を取得するには `make update-ndi` を実行してからビルドします
 - `make clean` はビルド結果を、`make purge` はキャッシュも削除します
+
+### リリース
+
+`v*` のタグ(例: `v26.12.0`)を push すると、GitHub Actions で `.github/workflows/build-image.yml` が動きます。イメージをビルドし、QEMU/KVM で起動を確認して(`make test`)、`make release` のファイルを非公開リポジトリ TechnoTUT/utone-linux-releases のリリースに添付します。シークレット `RELEASES_TOKEN`(そのリポジトリだけに "Contents: read and write" を許可した fine-grained personal access token)が必要です。ビルドに関わる変更の PR では、公開せずにビルドとテストだけを行います。
+
+手元でリリースのファイルを作るには、`make build` のあと `make release` を実行します。`out/release` にできます。
 
 ### アプリを更新する
 

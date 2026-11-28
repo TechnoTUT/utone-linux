@@ -1,0 +1,85 @@
+# Builds the images of utone-linux (make build), boots them in QEMU/KVM (make test) and, for a tag, publishes them.
+#
+#   push of a v* tag   build, boot-test, and publish the files of `make release` as a release
+#   pull request       build and boot-test only, when the build changes
+#   manual run         build and boot-test only
+#
+# The images contain the NDI runtime, which must not be published, so the release is made in the private repository
+# TechnoTUT/utone-linux-releases, not here. That needs a token: the secret RELEASES_TOKEN, a fine-grained personal access
+# token with "Contents: read and write" on TechnoTUT/utone-linux-releases only. The job runs only in TechnoTUT/utone-linux
+# (not in forks), and a pull request builds and tests without publishing.
+name: Build image
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/build-image.yml
+      - Makefile
+      - build/**
+      - rootfs/**
+      - initramfs/**
+      - apps/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read # pull the builder image from GHCR
+
+concurrency:
+  group: build-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ENGINE: docker
+
+jobs:
+  build:
+    if: github.repository == 'TechnoTUT/utone-linux'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      # The build needs about 15 GB: the toolchains, the root file system and the images.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      # The builder image published by builder-image.yml; make builds it if this tag is not there yet.
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build
+        run: make build
+
+      - name: Boot test
+        run: |
+          if [ ! -e /dev/kvm ]; then echo "::warning::no /dev/kvm on this runner: booting without KVM (slow)"; fi
+          make test
+
+      - name: Release files
+        run: make release
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          RELEASES_REPO: TechnoTUT/utone-linux-releases
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::the secret RELEASES_TOKEN is not set"; exit 1; fi
+          cd out/release
+          if gh release view "$GITHUB_REF_NAME" -R "$RELEASES_REPO" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" -R "$RELEASES_REPO" --clobber *
+          else
+            gh release create "$GITHUB_REF_NAME" -R "$RELEASES_REPO" --target main --title "$GITHUB_REF_NAME" \
+              --notes "Built from TechnoTUT/utone-linux $GITHUB_REF_NAME ($GITHUB_SHA) by GitHub Actions: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              *
+          fi
