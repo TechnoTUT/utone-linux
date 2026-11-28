@@ -2,161 +2,172 @@
 
 [English](README.md) | 日本語
 
-このリポジトリは、学内DJイベント "The Utopia Tone" のエッジデバイスを容易に動作させるためのDebian Live環境を提供します。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)(NDI送受信とデジタルサイネージ)、[booth-display](https://github.com/TechnoTUT/booth-display)(ブースディスプレイのコントローラ)、[dmxctl](https://github.com/TechnoTUT/dmxctl)(DMX照明コントローラ)を含みます。  
+学内DJイベント "The Utopia Tone" のエッジデバイス用の、最小構成の Debian (trixie) イメージです。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)(NDI送受信・マルチビュー・デジタルサイネージ)、[booth-display](https://github.com/TechnoTUT/booth-display)(ブースディスプレイのコントローラ)、[dmxctl](https://github.com/TechnoTUT/dmxctl)(DMX照明コントローラ)を含みます。
+
+デスクトップ環境やコンパイラは含まず、ルートファイルシステムは読み取り専用です。電源を入れると数秒でログインでき、各アプリは画面に直接(KMS/DRM)表示します。
 
 > [!IMPORTANT]
-> このリポジトリのソースは公開していますが、**ビルドしたイメージは公開していません**。イメージには、ビルド時に NDI のサイトから取得する NDI ランタイム(NDI SDK のライセンスでは再配布できません)が入っているためです(2026-11-22 より前に作ったイメージには、GPL の Ableton Link を静的にリンクした版の dmxctl も入っています)。イメージは非公開リポジトリ TechnoTUT/utone-linux-releases に置いています。公開したり、公開のレジストリに置いたりしないでください。  
+> このリポジトリのソースは公開していますが、**ビルドしたイメージは公開していません**。イメージには、ビルド時に NDI のサイトから取得する NDI ランタイム(NDI SDK のライセンスでは再配布できません)が入っているためです。
+
+## イメージ
+
+リリースには次のファイルがあります。
+
+| ファイル | 用途 |
+|---|---|
+| `utone-linux.img.xz` | USBメモリ・SSDに書き込むディスクイメージ(xz 圧縮)。**通常はこちら**。設定を保存する `utone-data` パーティション(1GiB)を含む |
+| `utone-linux.img.bmap` | `bmaptool` でディスクイメージを速く書き込むための情報 |
+| `utone-linux.iso` | DVD、または動作確認用。設定はRAMにのみ保存され、再起動で消える |
+| `utone-linux.qcow2` | 仮想マシン用([仮想マシン](#仮想マシン)を参照) |
+| `SHA256SUMS` | チェックサム(`sha256sum -c SHA256SUMS`) |
+
+対象は UEFI の x86-64 PC です。セキュアブートは無効にしてください。
 
 ## 使い方
-[Releases](https://github.com/TechnoTUT/utone-linux/releases)(メンバーのみ)からイメージをダウンロードするか、[ビルド方法](#ビルド方法)の手順でビルドし、DVDまたはUSBメモリに書き込みます。USBメモリに書き込む場合は、[Rufus](https://rufus.ie/)等のツールを使用します。  
-再起動しても設定が保持されるようにするには、Rufusの設定で保存領域のサイズを指定します。1GB程度で十分です。NDI送信やサイネージの設定を行う場合には、保存領域の設定を推奨します。
 
-完成したDVDまたはUSBメモリをPCに挿入し、電源を投入するとLive環境が起動します。
+### 書き込み
 
-### NDI受信
-NDI信号を受信するには、以下のコマンドを実行します:  
-```bash
-nrx
-```
+ディスクイメージはディスク全体のイメージです。パーティションではなく、**USBメモリやディスク全体**に書き込みます。書き込み先のデータはすべて消えます。展開せずにそのまま書き込めます。
 
-接続先を設定して自動起動を有効にするには、ホームディレクトリの `.config/systemd/user/nrx.service` を編集します: 
+**Linux**(`/dev/sdX` は書き込み先。`lsblk` で必ず確認する):
 
 ```bash
-vim ~/.config/systemd/user/nrx.service
-systemctl --user enable --now nrx.service
+# bmaptool があれば速い(空き領域を書かない)
+sudo bmaptool copy --bmap utone-linux.img.bmap utone-linux.img.xz /dev/sdX
+
+# bmaptool が無いとき
+xz -dc utone-linux.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
-`nrx` は初期設定でKMS/DRMを使用し、デスクトップのコンポジタを経由せずにディスプレイへ直接出力して遅延を最小にします。デスクトップセッション上に表示する場合は、コメントアウトされている `--video-driver auto` 付きの `ExecStart` を使用します。ソースを指定して手動で実行するには:  
+**Windows / Mac**: [balenaEtcher](https://etcher.balena.io/) または [Rufus](https://rufus.ie/) で `utone-linux.img.xz` を選択して書き込みます(Rufus の保存領域の設定は使いません)。
+
+### 起動とログイン
+
+1. USBメモリを挿して電源を入れ、UEFIのブートメニュー(F12・F11・Esc など、機種による)から選択します。ブートメニューは表示せずにすぐ起動します。表示したいときは、電源投入時にスペースキーを押し続けます
+2. ユーザー `utone` でログインします。**初期状態ではパスワードはありません**。`sudo` もパスワードなしで使えます
+3. SSH でも同じユーザーでログインできます(`ssh utone@<ホスト名>.local`)。IPアドレスはログイン時に表示されます
+
+> [!WARNING]
+> パスワードが無いため、同じネットワークにいる誰でもログインして `sudo` を使えます。会場のネットワークにつなぐ前に `passwd` でパスワードを設定してください(utone-data に保存されます)。
+
+**ホスト名**: 起動時に、`utone-` に有線LANポートの MAC アドレスの下位 6 桁(16 進)を付けた名前(例: `utone-a1b2c3`)になります。台ごとに一意なホスト名と NDI の送信名(`<ホスト名> (TX)`)になります。好きな名前にするには `sudo hostnamectl set-hostname <名前>` を実行します(以後はその名前を使います)。
+
+### 設定の保存(utone-data パーティション)
+
+ルートファイルシステムは読み取り専用です。起動時に `utone-data` パーティションを `/data` にマウントし、その上に `/etc`・`/home`・`/var/lib` の変更を保存します。次の操作は再起動後も保持されます。
+
+- `passwd`、`hostnamectl set-hostname`、`nmtui` によるWi-Fi・固定IPの設定
+- `/etc/default/*` の編集、`systemctl enable` によるサービスの有効化
+- サイネージの画像、booth-display と dmxctl の設定
+
+**初期状態に戻す**: `sudo rm -rf /data/overlay` を実行して再起動します。
+
+**容量を増やす**: `utone-data` は1GiBで作成されます。USBメモリに空きがあれば、別のLinuxで GParted 等を使ってパーティション `utone-data` を広げます(ラベルは変更しないでください)。
+
+### サービス
+
+すべて初期状態では無効です。設定は `/etc/default/<名前>` にあり、編集後に `sudo systemctl restart <名前>` で反映します。
+
+| サービス | 内容 | 設定 |
+|---|---|---|
+| `moip-web` | moip-toolkit の Web UI(`http://<IP>:8000/`)。受信・マルチビュー・サイネージ | `/etc/default/moip-web` |
+| `moip-rx` | NDI受信を全画面表示 | `/etc/default/moip-rx` の `MOIP_RX_SOURCE` にソース名 |
+| `moip-tx` | キャプチャーボードを NDI で送信(`<ホスト名> (TX)`) | `/etc/default/moip-tx` |
+| `booth` | booth-display(`http://<IP>:8080/`) | Web UI、または `/var/lib/booth-display/config.yaml` |
+| `dmxctl` | dmxctl を全画面(KMS/DRM)で起動 | アプリ内で設定(`~utone/.config/dmxctl/`) |
+
 ```bash
-nrx -s "<NDIソース名>"
+sudo vi /etc/default/moip-rx           # 受信するソース名を設定
+sudo systemctl enable --now moip-rx    # 起動し、次回から自動で起動
+journalctl -u moip-rx -f               # ログを見る
 ```
-- 対象のディスプレイでデスクトップセッションが動作していない必要があります(コンソール / TTY の状態)。`sudo systemctl set-default multi-user.target` でGUIなしで起動するようになります。
-- Liveユーザーは `video` と `input` グループに所属しています。他のユーザーでは `sudo usermod -aG video,input $USER` を実行します。
-- 出力は常に全画面になります。デスクトップセッションが画面を使っている場合は、デスクトップ上のウィンドウ表示に切り替わります。
 
-### NDI送信
-キャプチャーボードからNDI信号を送信するには、以下のコマンドを実行します:  
+画面に出力するもの(`moip-rx`、`moip-web` の受信/サイネージ、`dmxctl`)は、同時に1つだけ使えます。
+
+### コマンド
+
+サービスを使わずに、コンソールや SSH から直接起動することもできます。
+
 ```bash
-ntx
-```
-NDI信号を `<HOSTNAME> (TX)` として送信します。
-
-送信名や解像度、フレームレートなどの引数を変更し自動起動を有効にする場合は、ホームディレクトリの `.config/systemd/user/ntx.service` を編集し、サービスを起動します。引数の一覧は、`ntx --help`で確認できます。  
-```bash
-vim ~/.config/systemd/user/ntx.service
-systemctl --user enable --now ntx.service
-```
-ホスト名は起動時に、`utone-` に MAC アドレスの下位 6 桁(16 進)を付けた名前(例: `utone-a1b2c3`)になります。台ごとに一意なホスト名と NDI の送信名になります。好きな名前にするには、ブートオプションに `hostname=<名前>` を追加します。手動で設定した名前もそのまま使われます。置き換えられるのは `debian` と `utone-xxxxxx` の形の名前だけなので、永続ストレージ付きの USB メモリを別の PC に挿すと、その PC の名前になります。`sudo hostnamectl set-hostname <新しいホスト名>` は、次の再起動までの間だけ有効です。
-
-### サイネージ
-サイネージ機能は moip-toolkit が提供します。Web UIのサービスを起動し、ブラウザから画像をアップロードすると、接続されたディスプレイに全画面で表示されます。  
-```bash
-systemctl --user enable --now nweb.service
-```
-ブラウザで `http://<IPアドレス>:8000/` を開きます(IPアドレスはログイン時に表示されます)。再起動後も設定を保持するには、保存領域を使用します。  
-
-コマンドラインから直接画像を表示することもできます。  
-```bash
-moip signage /path/to/image.png
-```
-`--framebuffer` を付けると、GPUを使わずにLinuxフレームバッファ(`/dev/fb0`)に直接描画します(Liveユーザーは `video` グループに所属しています)。  
-詳細は [moip-toolkit の README](https://github.com/TechnoTUT/moip-toolkit) を参照してください。
-
-### ブースディスプレイ
-[booth-display](https://github.com/TechnoTUT/booth-display) のコントローラは、テストパターン、動画ファイル、NDIソースをタイル状に並べたブースディスプレイへ配信します。以下のコマンドで起動します:  
-```bash
-bth
-```
-自動起動を有効にするには、サービスを有効化します:  
-```bash
-systemctl --user enable --now booth.service
-```
-ブラウザで `http://<IPアドレス>:8080/` を開くとWeb GUIを利用できます。各ディスプレイの宛先やクロップ位置は `/opt/booth-display/config.yaml` で設定します。  
-
-NDI入力には、公式NDI SDK for LinuxのNDIランタイム(`libndi.so.6`)を使用します。ISOのビルド時にSDKをダウンロードし、ライセンスに自動で同意して `/usr/local/lib` にランタイムをインストールします。ビルドする前にNDI SDKのライセンスを確認してください。  
-詳細は [booth-display の README](https://github.com/TechnoTUT/booth-display) を参照してください。
-
-### DMX照明
-[dmxctl](https://github.com/TechnoTUT/dmxctl) は、デスクトップ環境なしで画面に直接(KMS/DRM)表示する `dmxctl-kmsdrm` として入っています。コンソール(TTY)またはSSHから起動すると、接続したディスプレイに全画面で表示されます:  
-```bash
-dmxctl-kmsdrm kmsdrm
-```
-自動起動を有効にするには、サービスを有効化します:  
-```bash
-systemctl --user enable --now dmxctl.service
-```
-- 終了は Ctrl+Q または「ファイル」→「終了」。止まる前に安全な値(レーザーOFF・明るさ0)を送ります
-- 他のアプリ(`nrx` など)が画面を使っている間は起動できません
-- Live環境のユーザーは `video`・`input`・`dialout` グループに入っているので、画面・キーボード/マウス・USB-DMX(`/dev/ttyUSB0`)は追加の設定なしで使えます
-- 設定は `~/.config/dmxctl/` に保存されます。再起動後も残すには保存領域を使ってください
-- 表示の拡大率は `DMXCTL_SCALE=1.5 dmxctl-kmsdrm kmsdrm` のように指定します
-
-詳細は [dmxctl の README](https://github.com/TechnoTUT/dmxctl) を参照してください。
-
-## ビルド方法
-### Dev Containerを使用する場合 (推奨)
-VS Code と Dev Containers 拡張機能を使用することで、ホスト環境を汚さずにビルド環境を構築できます（Docker または Podman が必要です）。
-
-1. VS Code でこのリポジトリを開きます。
-2. ポップアップまたはコマンドパレットからコンテナ内で再度開きます。
-3. コンテナ内ターミナルで以下を実行します:
-   ```bash
-   make build
-   ```
-   クリーンアップする場合:
-   ```bash
-   make clean
-   ```
-
-### 通常のDebian / WSL2環境を使用する場合
-ビルドにはDebian環境が必要です。Windowsを使用している場合は、WSL2を利用することで簡単にDebian環境を構築できます。  
-```pwsh
-wsl --update
-wsl --list --online
-wsl --install -d Debian
+nrx -s "<NDIソース名>"          # NDI受信(moip rx)
+ntx                             # NDI送信(moip tx)。引数は ntx --help
+nweb                            # moip-toolkit の Web UI(moip web)
+moip signage /path/to/image.png # 画像を全画面表示
+moip discover                   # NDI ソースの一覧
+bth                             # booth-display
+dmxctl kmsdrm                   # dmxctl(終了は Ctrl+Q)
 ```
 
-Debian環境で`live-build`と`make`をインストールします。
-```bash
-sudo apt update
-sudo apt install live-build make
-```
-このリポジトリを`--recursive`オプションを付けてクローンします。
-```bash
-git clone https://github.com/TechnoTUT/utone-linux.git --recursive
-cd utone-linux
-```
-`make` を使って ISO イメージをビルドします。
-```bash
-make build
-```
-ビルドが完了すると、`work` ディレクトリ内に `utone-linux-amd64.hybrid.iso` が生成されます。  
-ビルドをやり直す場合やクリーンアップを行う場合は、`make clean` を実行します。
-```bash
-make clean
-```
+各アプリの詳細は、それぞれの README を参照してください。
 
-### 仮想マシン用のディスクイメージ (qcow2)
-ISO はハイブリッドイメージなので、ディスクとしても起動できます。仮想マシン (QEMU/KVM、KubeVirt) で使うときは、qcow2 に変換します (`qemu-utils` が必要です。Dev Container には入っています)。
+### NDI ランタイム
+
+NDI ランタイム(`libndi.so.6`)は、ビルド時に公式 NDI SDK から取り出して `/usr/local/lib` に入れています。NDI の設定は `~/.ndi/ndi-config.v1.json` です。
+
+ソースは TechnoTUT Network の NDI Discovery Server `10.12.230.254`(`ndi.svc.technotut.net`、AV VLAN 20。[TechnoTUT/Infra](https://github.com/TechnoTUT/Infra) を参照)で検出します。このサーバーに接続できないネットワークでは、ソースが見つかりません。ほかのネットワークで NDI を使うときは、このファイルの `"discovery"` を `""` にすると、mDNS で検出します。
+
+## ISO の使い方
+
+DVDに書き込むか、USBメモリに書き込んで(Rufus なら DDモード)起動します。ログインと使い方は `.img` と同じですが、保存先が無いため、**設定は再起動で消えます**。ラベルが `utone-data` の ext4 パーティションを持つディスクを接続しておくと、そこに保存されます。
+
+## 仮想マシン
+
+ディスクイメージを qcow2 に変換します。
+
 ```bash
 make qcow2
-```
-`work` ディレクトリ内に `utone-linux-amd64.qcow2` が生成されます。ISO と同じように、BIOS でブートメニューから起動します。ライブシステムと同じ読み取り専用のイメージなので、変更は終了時に失われ、永続ストレージもありません。
-```bash
-qemu-system-x86_64 -enable-kvm -m 3072 -smp 2 \
-  -drive file=work/utone-linux-amd64.qcow2,if=virtio,format=qcow2,readonly=on \
+qemu-system-x86_64 -enable-kvm -m 3072 -smp 2 -bios /usr/share/OVMF/OVMF_CODE.fd \
+  -drive file=out/utone-linux.qcow2,if=virtio,format=qcow2 \
   -netdev user,id=n0 -device virtio-net-pci,netdev=n0
 ```
-KubeVirt では、ファイルをコンテナイメージ (containerDisk) に入れて、`containerDisk` のボリュームとして使います。
+
+UEFI のファームウェア(OVMF)が必要です。
+
+## ビルド方法
+
+podman(または docker)と `make`・`git` があれば、ホストのOSは問いません(Windows では WSL2 を使います)。ビルドはコンテナの中で行います。
+
 ```bash
-printf 'FROM scratch\nADD --chown=107:107 utone-linux-amd64.qcow2 /disk/\n' | podman build -t <registry>/utone-linux-disk -f - work
+git clone --recursive https://github.com/TechnoTUT/utone-linux.git
+cd utone-linux
+make build
 ```
-イメージには再配布できない NDI のランタイムが入っているので、このファイルと、これから作ったコンテナイメージは、組織の外に出さないでください。
 
-## ライセンス
-このリポジトリのファイルは[MITライセンス](LICENSE)で公開しています。[moip-toolkit](https://github.com/TechnoTUT/moip-toolkit)と[booth-display](https://github.com/TechnoTUT/booth-display)もMITライセンスです。  
+- `out/utone-linux.img`・`out/utone-linux.img.bmap`・`out/utone-linux.iso` ができます
+- 2回目以降は、変更の無いアプリのビルドを省き、Debian のパッケージもキャッシュ(`cache/`)を使うため、数分で終わります
+- ビルドすると、NDI SDK のライセンス(SDK のインストーラが表示するもの)に同意したことになります。NDI SDK は `cache/ndi` に保存し、再利用します。最新の SDK を取得するには `make update-ndi` を実行してからビルドします
+- `make clean` はビルド結果を、`make purge` はキャッシュも削除します
 
-ビルドしたISOイメージには、ほかのライセンスのソフトウェアも含まれます:  
-- [dmxctl](https://github.com/TechnoTUT/dmxctl) にはまだライセンスのファイルがありません。そのソースはイメージ内の `/opt/dmxctl` に入っています。ここで固定している版は [Ableton Link](https://github.com/Ableton/link)(GPLv2以降)を含まず、TCP で Carabiner に接続します(Carabiner はイメージに入っていません)。dmxctl にライセンスができるまでは、イメージを他者に配布しないでください。
-- NDI SDK for LinuxのNDIランタイムにはNDI SDKのライセンスが適用されます。NDI®はVizrt NDI ABの登録商標です
-- Debianからインストールされるパッケージはそれぞれのライセンスに従います(イメージ内の `/usr/share/doc/*/copyright` を参照)
+### リリース
+
+`v*` のタグ(例: `v26.12.0`)を push すると、GitHub Actions で `.github/workflows/build-image.yml` が動きます。イメージをビルドし、QEMU/KVM で起動を確認して(`make test`)、`make release` のファイルを非公開リポジトリ TechnoTUT/utone-linux-releases のリリースに添付します。シークレット `RELEASES_TOKEN`(そのリポジトリだけに "Contents: read and write" を許可した fine-grained personal access token)が必要です。ビルドに関わる変更の PR では、公開せずにビルドとテストだけを行います。
+
+手元でリリースのファイルを作るには、`make build` のあと `make release` を実行します。`out/release` にできます。
+
+### アプリを更新する
+
+アプリは `apps/` のサブモジュールです。コミットを変えてビルドすると、そのアプリだけビルドし直します。
+
+```bash
+git -C apps/moip-toolkit pull origin main
+git submodule update --init --recursive
+git add apps/moip-toolkit
+make build
+```
+
+### 構成
+
+```
+Makefile               ビルドの入口(すべてコンテナ内で実行)
+build/
+  Containerfile        ビルド環境(Rust・Go・Node.js、mmdebstrap など)
+  build-apps.sh        アプリのビルドと NDI ランタイムの取得 → out/apps
+  build-image.sh       ルートファイルシステムの作成とイメージの組み立て
+  customize.sh         ルートファイルシステムの設定(ユーザー、サービス等)
+  packages.list        インストールする Debian パッケージ
+rootfs/                ルートファイルシステムに入れるファイル(サービス、utone-init 等)
+initramfs/             ISO の起動に使う initramfs の設定
+apps/                  moip-toolkit、booth-display、dmxctl(サブモジュール)
+```
+
+起動の流れ: systemd-boot → カーネル + initramfs → `utone-init`(`/data` と overlay の準備) → systemd。

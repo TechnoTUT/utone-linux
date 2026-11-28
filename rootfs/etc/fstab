@@ -1,0 +1,6 @@
+# The root file system stays read-only, as the kernel mounts it (no entry for
+# /: it is ext4 on the disk image but an overlay on the ISO). utone-init mounts
+# the utone-data partition on /data and the overlays on /etc, /home and /var/lib.
+LABEL=UTONE-EFI   /boot/efi vfat   ro,noauto,nofail,umask=0077 0 2
+tmpfs             /var/tmp  tmpfs  nosuid,nodev,mode=1777  0 0
+tmpfs             /var/cache tmpfs nosuid,nodev,mode=0755  0 0

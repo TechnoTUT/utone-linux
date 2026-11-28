@@ -1,0 +1,33 @@
+# initramfs-tools boot script for the utone-linux ISO (kernel option boot=utone).
+#
+# Finds the medium labelled UTONE (a DVD, or a USB memory the ISO was written
+# to), mounts live/root.squashfs from it and puts a RAM overlay on top, so the
+# system can write anywhere. utone-init then mounts the utone-data partition,
+# if one is connected, for the settings.
+
+utone_find() {
+	local i=0 dev
+	while [ $i -lt 30 ]; do
+		dev=$(blkid -l -t LABEL=UTONE -o device 2>/dev/null)
+		[ -n "$dev" ] && { echo "$dev"; return 0; }
+		sleep 1
+		i=$((i + 1))
+	done
+	return 1
+}
+
+mountroot() {
+	local dev m=/run/utone
+	[ "$quiet" != "y" ] && log_begin_msg "Looking for the utone-linux medium"
+	wait_for_udev 10
+	dev=$(utone_find) || panic "utone: no medium labelled UTONE found"
+	[ "$quiet" != "y" ] && log_end_msg
+
+	mkdir -p $m/medium $m/ro $m/rw
+	mount -o ro "$dev" $m/medium || panic "utone: cannot mount $dev"
+	mount -t squashfs -o ro $m/medium/live/root.squashfs $m/ro || panic "utone: cannot mount root.squashfs"
+	mount -t tmpfs -o mode=0755 tmpfs $m/rw
+	mkdir -p $m/rw/upper $m/rw/work
+	mount -t overlay overlay -o lowerdir=$m/ro,upperdir=$m/rw/upper,workdir=$m/rw/work "${rootmnt:?}" ||
+		panic "utone: cannot mount the root overlay"
+}

@@ -1,4 +1,0 @@
-#!/bin/bash
-# Name each machine after its MAC address at boot (see utone-hostname).
-set -euo pipefail
-systemctl enable utone-hostname.service

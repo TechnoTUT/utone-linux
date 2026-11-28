@@ -1,0 +1,18 @@
+[Unit]
+Description=dmxctl DMX lighting controller (KMS/DRM)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Full screen on the display through KMS/DRM; settings in ~utone/.config/dmxctl.
+User=utone
+ExecStart=/usr/bin/dmxctl kmsdrm
+RuntimeDirectory=dmxctl
+Environment=XDG_RUNTIME_DIR=%t/dmxctl
+# dmxctl exits with 130 when it is stopped
+SuccessExitStatus=130
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,3 @@
+# Settings for moip-web.service (sudo systemctl restart moip-web after editing).
+# See `moip web -h`.
+MOIP_WEB_ARGS="--host 0.0.0.0 --port 8000"

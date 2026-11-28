@@ -1,0 +1,21 @@
+[Unit]
+Description=moip-toolkit web UI
+After=network-online.target avahi-daemon.service
+Wants=network-online.target
+
+[Service]
+# RX / multiview / signage render straight to the display via KMS/DRM.
+# Settings: /etc/default/moip-web. Signage images and settings: /var/lib/moip-toolkit
+User=utone
+EnvironmentFile=/etc/default/moip-web
+ExecStart=/usr/bin/moip web --static /usr/share/moip-toolkit/public --engine /usr/bin/moip-engine --data %S/moip-toolkit --settings %S/moip-toolkit/settings.json $MOIP_WEB_ARGS
+StateDirectory=moip-toolkit moip-toolkit/signage
+RuntimeDirectory=moip-web
+Environment=XDG_RUNTIME_DIR=%t/moip-web
+Restart=always
+RestartSec=3
+MemoryHigh=1G
+MemoryMax=1500M
+
+[Install]
+WantedBy=multi-user.target

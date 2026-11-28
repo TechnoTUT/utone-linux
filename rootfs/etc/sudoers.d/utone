@@ -1,0 +1,3 @@
+# Members of the sudo group may run any command. The utone user has no
+# password by default, so sudo does not ask for one.
+%sudo ALL=(ALL:ALL) NOPASSWD: ALL

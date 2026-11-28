@@ -1,9 +1,9 @@
 [submodule "work/config/includes.chroot_after_packages/opt/moip-toolkit"]
-	path = work/config/includes.chroot_after_packages/opt/moip-toolkit
+	path = apps/moip-toolkit
 	url = https://github.com/TechnoTUT/moip-toolkit.git
 [submodule "work/config/includes.chroot_after_packages/opt/booth-display"]
-	path = work/config/includes.chroot_after_packages/opt/booth-display
+	path = apps/booth-display
 	url = https://github.com/TechnoTUT/booth-display.git
 [submodule "work/config/includes.chroot_after_packages/opt/dmxctl"]
-	path = work/config/includes.chroot_after_packages/opt/dmxctl
+	path = apps/dmxctl
 	url = https://github.com/TechnoTUT/dmxctl.git

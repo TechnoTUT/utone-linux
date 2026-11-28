@@ -1,0 +1,6 @@
+# Booting the ISO (boot=utone): the medium and the root file system on it
+iso9660
+sr_mod
+loop
+squashfs
+overlay
