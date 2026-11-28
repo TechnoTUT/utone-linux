@@ -1,4 +1,4 @@
-.PHONY: help build apps image test qcow2 builder shell update-ndi submodule clean purge
+.PHONY: help build apps image test qcow2 release builder shell update-ndi submodule clean purge
 
 # Everything runs in the builder container (build/Containerfile), so the host
 # only needs podman or docker, make and git.
@@ -21,6 +21,7 @@ help:
 	@echo "  make apps        - Build only the applications (out/apps)"
 	@echo "  make test        - Boot the disk image and the ISO in QEMU and check that they reach the login prompt"
 	@echo "  make qcow2       - Convert the disk image to qcow2 for virtual machines"
+	@echo "  make release     - Put the files of a release in out/release (after make build)"
 	@echo "  make shell       - Open a shell in the builder container"
 	@echo "  make update-ndi  - Fetch the latest NDI SDK on the next build"
 	@echo "  make clean       - Remove the build output (keeps the caches)"
@@ -51,6 +52,15 @@ qcow2:
 	@test -f '$(IMG)' || { echo "$(IMG) not found: run 'make build' first"; exit 1; }
 	$(RUN) qemu-img convert -f raw -O qcow2 -c '$(IMG)' '$(QCOW2)'
 	@echo "Created $(QCOW2)"
+
+# The files attached to a release. The disk image is compressed with xz (it is
+# larger than the 2 GiB GitHub allows per file); balenaEtcher, Rufus and
+# bmaptool write it as it is.
+release: qcow2
+	$(RUN) sh -euc 'rm -rf out/release && mkdir out/release && \
+		xz -T0 -6 -c $(IMG) > out/release/$(IMAGE_NAME).img.xz && \
+		cp $(IMG).bmap out/$(IMAGE_NAME).iso $(QCOW2) out/release/ && \
+		cd out/release && sha256sum * > SHA256SUMS && cat SHA256SUMS'
 
 shell: builder
 	$(ENGINE) run --rm -it --privileged -v "$(CURDIR):/src" -w /src $(BUILDER) bash
